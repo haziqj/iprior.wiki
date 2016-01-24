@@ -1,5 +1,3 @@
-# I-prior modelling with interactions
-
 There are two ways we can model interactions using I-priors. The first, is the non-parsimonious method, whereby additional scale parameters are added for the interaction terms. For instance, the scale for `x1:x2` is given by `lambda12`, say. Thus, the maximum number of scale parameters is `p + p(p-1)/2`. 
 
 The second method is the parsimonious method. Here, the scale parameter for the interaction term between `xi` and `xj` is the product between the two scale parameters, i.e. `lambdai*lambdaj`. Therefore, a model with variables `x1, ..., xp` with every two-way interactions possible included has at most `p` scale parameters. There are potentially a much smaller number of parameters to estimate as compared to the first method.
