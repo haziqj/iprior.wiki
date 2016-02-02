@@ -92,4 +92,4 @@ Iteration 684:      -260.3357     -260.3357 9.935985e-08 0.99724644 -0.002467361
 
 Even though the I-prior function was called without the `progress` option, the user is still able retrieve the progress table. Here, the `interval` option was set to 500, so every 500th iteration is reported. Because there was only a maximum of 684 iterations, there were only 3 lines to display. This `interval` option can of course be changed as required. This is useful to produce plots such as these:
 
-![](https://github.com/haziqjamil/iprior/blob/pred-loglik/images/predloglik1.jpg)
+![](https://github.com/haziqjamil/iprior/blob/master/images/predloglik1.jpg)
