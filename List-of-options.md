@@ -4,6 +4,12 @@ The full list of available options are given below.
 
 - `one.lam=F` Option to set only a single scale parameter instead of one scale parameter for each covariate.
 
+- `kernel` *(Optional)* To specify the kernel used for I-prior modelling for continuous variables (i.e. numeric data types in R). The options are
+    - `kernel="Canonical"` *(Default)* Produces straight lines curves.
+    - `kernel="FBM"` Produces smooth curves for non-linear data.
+
+- `gam=0.5` *(Optional)* Only to be used when FBM kernel is called. This is the user-specified value for the Hurst coefficient. `gam` can be any value between 0 and 1.
+
 - `maxit=50000` The maximum number of iterations the EM will run. The EM will stop either when the stopping criterion is met, or the maximum iterations is met.
 
 - `stop.crit=1e-7` The stopping criterion, which is the (absolute) difference between successive log-likelihood values.
