@@ -31,27 +31,29 @@ Calling `summary(mod.iprior)` reveals the following output:
 > summary(mod.iprior)
 
 Call:
-iprior.formula(formula = y ~ x + grp + x:grp, data = simdat, parsm = F)
+iprior(formula = y ~ x + grp + x:grp, data = simdat, parsm = F)
 
 RKHS used:
 Canonical (x) 
 Pearson (grp) 
+with multiple scale parameters.
 
 Residuals:
     Min.  1st Qu.   Median  3rd Qu.     Max. 
--1.10100 -0.31670 -0.01378  0.29590  1.07000 
+-1.09700 -0.31650 -0.01564  0.29570  1.07100 
 
-            Estimate      S.E.       z  P[|Z>z|]    
-alpha      1.9264306 0.0361251 53.3266 < 2.2e-16 ***
-lam1.x     0.0371234 0.0236975  1.5665    0.1172    
-lam2.grp   0.0220941 0.0040996  5.3893 7.072e-08 ***
-lam3.x:grp 0.0107189 0.0018804  5.7003 1.196e-08 ***
-psi        4.2242287 0.4754694  8.8843 < 2.2e-16 ***
+            Estimate   S.E.      z P[|Z>z|]    
+(Intercept)   1.9264 0.0361 53.321   <2e-16 ***
+lam1.x        0.0360 0.0222  1.622    0.105    
+lam2.grp      0.0208 0.0036  5.770   <2e-16 ***
+lam3.x:grp    0.0107 0.0019  5.696   <2e-16 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-EM converged to within 0.001 tolerance. No. of iterations: 1461
-Log-likelihood value: -241.927 
+EM converged to within 1e-07 tolerance. No. of iterations: 3838
+Standard deviation of errors: 0.4866 with S.E.: 0.0271
+T2 statistic: 38.66 on ??? degrees of freedom.
+Log-likelihood value: -241.4424 
 
 ```
 
@@ -105,27 +107,28 @@ The summary screen shows us the following:
 > summary(mod.iprior)
 
 Call:
-iprior.formula(formula = mathach ~ ses + schoolid + ses:schoolid, 
-    data = hsb.small)
+iprior(formula = mathach ~ ses + schoolid + ses:schoolid, data = hsb.small)
 
 RKHS used:
 Canonical (ses) 
 Pearson (schoolid) 
+with multiple scale parameters.
 
 Residuals:
     Min.  1st Qu.   Median  3rd Qu.     Max. 
--17.3000  -4.2220   0.2067   4.4270  15.5500 
+-17.3100  -4.1930   0.2063   4.4230  15.5600 
 
-                Estimate       S.E.       z  P[|Z>z|]    
-alpha         13.7360926  0.2381870 57.6694 < 2.2e-16 ***
-lam1.ses       0.4086441  0.1558775  2.6216  0.008753 ** 
-lam2.schoolid  0.1319906  0.0268698  4.9122 9.004e-07 ***
-psi            0.0280178  0.0015617 17.9406 < 2.2e-16 ***
+              Estimate    S.E.      z P[|Z>z|]    
+(Intercept)    13.7376  0.2385 57.611   <2e-16 ***
+lam1.ses        0.4199  0.1636  2.567     0.01 ** 
+lam2.schoolid   0.1324  0.0271  4.889   <2e-16 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-EM converged to within 0.001 tolerance. No. of iterations: 27
-Log-likelihood value: -2137.776 
+EM converged to within 1e-07 tolerance. No. of iterations: 55
+Standard deviation of errors: 5.976 with S.E.: 0.1707
+T2 statistic: 17.03 on ??? degrees of freedom.
+Log-likelihood value: -2137.773 
 
 ```
 
