@@ -72,7 +72,7 @@ detach(simdat)
 
 We can also look at how the I-prior fitted values compare against the fitted values from a random effects model. The random effects model was fitted in R using the package `lme4`, although many other packages offer multi-level modelling.
 ```r
-mod.re <- lmer(y ~ 1 + x + (1 + x | grp), data=simdat)
+mod.re <- lme4::lmer(y ~ 1 + x + (1 + x | grp), data=simdat)
 yhat.re <- fitted(mod.re)
 plot(yhat.re, yhat, type="n", xlab="Random effects model predicted values", ylab="I-prior fitted values", main="Comparison between I-prior and random effects model predicted values")
 text(yhat.re, yhat, grp, col=grp, cex=1)
