@@ -39,21 +39,21 @@ Pearson (grp)
 with multiple scale parameters.
 
 Residuals:
-    Min.  1st Qu.   Median  3rd Qu.     Max. 
--1.09700 -0.31650 -0.01564  0.29570  1.07100 
+   Min. 1st Qu.  Median 3rd Qu.    Max. 
+-0.8252 -0.1515  0.1574  0.4726  1.2680 
 
             Estimate   S.E.      z P[|Z>z|]    
-(Intercept)   1.9264 0.0361 53.321   <2e-16 ***
-lam1.x        0.0360 0.0222  1.622    0.105    
-lam2.grp      0.0208 0.0036  5.770   <2e-16 ***
-lam3.x:grp    0.0107 0.0019  5.696   <2e-16 ***
+(Intercept)   1.7449 0.0458 38.118   <2e-16 ***
+lam1.x        0.0385 0.0237  1.626    0.104    
+lam2.grp      0.0224 0.0040  5.660   <2e-16 ***
+lam3.x:grp    0.0114 0.0020  5.608   <2e-16 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-EM converged to within 1e-07 tolerance. No. of iterations: 3838
-Standard deviation of errors: 0.4866 with S.E.: 0.0271
-T2 statistic: 38.66 on ??? degrees of freedom.
-Log-likelihood value: -241.4424 
+EM converged to within 1e-07 tolerance. No. of iterations: 4267
+Standard deviation of errors: 0.5243 with S.E.: 0.0344
+T2 statistic: 38.6 on ??? degrees of freedom.
+Log-likelihood value: -253.1099 
 
 ```
 
