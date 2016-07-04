@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="pandoc" />
+
+
+
+
+<title></title>
+
+<script src="On-interactions_files/jquery-1.11.3/jquery.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="On-interactions_files/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="On-interactions_files/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="On-interactions_files/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="On-interactions_files/bootstrap-3.3.5/shim/respond.min.js"></script>
+
+<style type="text/css">code{white-space: pre;}</style>
+<link rel="stylesheet"
+      href="On-interactions_files/highlight/default.css"
+      type="text/css" />
+<script src="On-interactions_files/highlight/highlight.js"></script>
+<style type="text/css">
+  pre:not([class]) {
+    background-color: white;
+  }
+</style>
+<script type="text/javascript">
+if (window.hljs && document.readyState && document.readyState === "complete") {
+   window.setTimeout(function() {
+      hljs.initHighlighting();
+   }, 0);
+}
+</script>
+
+
+
+<style type="text/css">
+h1 {
+  font-size: 34px;
+}
+h1.title {
+  font-size: 38px;
+}
+h2 {
+  font-size: 30px;
+}
+h3 {
+  font-size: 24px;
+}
+h4 {
+  font-size: 18px;
+}
+h5 {
+  font-size: 16px;
+}
+h6 {
+  font-size: 12px;
+}
+.table th:not([align]) {
+  text-align: left;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+code {
+  color: inherit;
+  background-color: rgba(0, 0, 0, 0.04);
+}
+img {
+  max-width:100%;
+  height: auto;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+</style>
+
+
+<div class="container-fluid main-container">
+
+<!-- tabsets -->
+<script src="On-interactions_files/navigation-1.0/tabsets.js"></script>
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+</script>
+
+<!-- code folding -->
+
+
+
+
+
+
+<div class="fluid-row" id="header">
+
+
+
+
+</div>
+
+
+<blockquote>
+<p>This section describing the ANOVA RKKS is incomplete.</p>
+</blockquote>
+<p>In an I-prior model, an interaction between two variables is essentially the Hadamard product between the two kernel matrices. We are typically interested in interactions between a set of data <code>x1</code> which induces a Canonical RKHS of functions, and <code>x2</code> which induces a Pearson RKHS of functions. This interaction effect is akin to modelling “varying slopes and intercept” in a multilevel model - without the interaction then it would be like fitting a “varying intercepts” model. Technically, the set of <code>x1</code> and <code>x2</code> (with the interactions) induces a reproducing kernel Krein (RKKS) space of functions, and this space is called the ANOVA RKKS.</p>
+<p>The next section describes the treatment of the scale parameters for each of the RKHS for <code>x1</code> and <code>x2</code>. Note that for simplicity we only describe two variables, but of course there can be as many variables as needed with two-way interactions between any meaninful pair of variables.</p>
+<div id="two-ways-of-implementing-interactions-in-i-prior-models" class="section level2">
+<h2>Two ways of implementing interactions in I-prior models</h2>
+<p>There are two ways we can model interactions. The first, is the <em>non-parsimonious method</em>, whereby additional scale parameters are added for the interaction terms. For instance, given variables <code>x1, ..., xp</code>, the scale for <code>xi:xj</code> is given by <code>lambdaij</code>, say. Thus, the maximum number of scale parameters is <code>p + p(p-1)/2</code>.</p>
+<p>The second method is the <em>parsimonious method</em>. Here, the scale parameter for the interaction term between <code>xi</code> and <code>xj</code> is the product between the two scale parameters, i.e. <code>lambdai*lambdaj</code>. Therefore, a model with variables <code>x1, ..., xp</code> with every two-way interactions possible included has at most <code>p</code> scale parameters. There are potentially a much smaller number of parameters to estimate as compared to the first method.</p>
+<p>The <code>iprior()</code> function can handle both of these methods, either through a formula or non-formula call to the function:</p>
+<pre class="r"><code># These are all equivalent calls using formula input
+iprior(y ~ (x1 + x2) ^ 2, data)
+iprior(y ~ x1 + x2 + x1:x2, data)
+iprior(y ~ x1 * x2, data)
+iprior(y ~ . ^ 2, data)
+
+# This is how to call interactions not using formula
+iprior(y, x1, x2, model = list(interactions = c(&quot;1:2&quot;)))</code></pre>
+<p>The parsimonious interactions method is called by default, but if one wishes to do the non-parsimonious method, one simply needs to add to the model option list <code>parsm = FALSE</code>.</p>
+</div>
+<div id="example-1-non-parsimonious-method" class="section level2">
+<h2>Example 1 (non-parsimonious method)</h2>
+<p>A multi-level dataset (j=20 groups, 10 observations per group, thus n=200) was simulated from the following random effects model:</p>
+<p><img src="On-interactions_files/figure-html/re-model.png" width="350"></p>
+<p>with <code>beta0=5</code>, <code>beta1=-2</code>, <code>phi0=2</code>, <code>phi1=0.75</code> and <code>phi01=1.2</code>. The error standard deviation was <code>sigma=0.5</code>. This dataset is available in the R/iprior package, and it is called <code>simdat</code>.</p>
+<pre class="r"><code>data(simdat, package=&quot;iprior&quot;)
+summary(simdat)</code></pre>
+<pre><code>##        y                 x                grp     
+##  Min.   :-7.4622   Min.   :0.02336   1      : 10  
+##  1st Qu.:-0.1204   1st Qu.:1.19668   2      : 10  
+##  Median : 2.2546   Median :2.12091   3      : 10  
+##  Mean   : 1.7449   Mean   :2.04055   4      : 10  
+##  3rd Qu.: 3.9488   3rd Qu.:2.93540   5      : 10  
+##  Max.   :10.9593   Max.   :3.99497   6      : 10  
+##                                      (Other):140</code></pre>
+<p>We can fit an I-prior model to this data set as follows:</p>
+<pre class="r"><code>mod.iprior &lt;- iprior(y ~ x + grp + x:grp, data=simdat, parsm=F, report.int=500)</code></pre>
+<p>Calling <code>summary(mod.iprior)</code> reveals the following output:</p>
+<pre class="r"><code>&gt; summary(mod.iprior)
+
+Call:
+iprior(formula = y ~ x + grp + x:grp, data = simdat, parsm = F)
+
+RKHS used:
+Canonical (x) 
+Pearson (grp) 
+with multiple scale parameters.
+
+Residuals:
+   Min. 1st Qu.  Median 3rd Qu.    Max. 
+-0.8252 -0.1515  0.1574  0.4726  1.2680 
+
+            Estimate   S.E.      z P[|Z&gt;z|]    
+(Intercept)   1.7449 0.0458 38.118   &lt;2e-16 ***
+lam1.x        0.0385 0.0237  1.626    0.104    
+lam2.grp      0.0224 0.0040  5.660   &lt;2e-16 ***
+lam3.x:grp    0.0114 0.0020  5.608   &lt;2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+EM converged to within 1e-07 tolerance. No. of iterations: 4267
+Standard deviation of errors: 0.5243 with S.E.: 0.0344
+T2 statistic: 38.6 on ??? degrees of freedom.
+Log-likelihood value: -253.1099 
+</code></pre>
+<p>The following code plots the fitted I-prior lines to the dataset.</p>
+<pre class="r"><code>attach(simdat)
+yhat &lt;- fitted(mod.iprior)
+grp &lt;- as.numeric(grp)
+plot(x, y, type=&quot;n&quot;, main=&quot;I-prior fitted lines&quot;)
+for(i in unique(grp)){
+    text(x[grp==i], y[grp==i], i, col=i)
+    lines(x[grp==i], yhat[grp==i], col=i, lwd=1.5)
+}
+detach(simdat)</code></pre>
+<p>[[<a href="https://github.com/haziqjamil/iprior/blob/master/images/Rplot5.jpg" class="uri">https://github.com/haziqjamil/iprior/blob/master/images/Rplot5.jpg</a>]]</p>
+<p>We can also look at how the I-prior fitted values compare against the fitted values from a random effects model. The random effects model was fitted in R using the package <code>lme4</code>, although many other packages offer multi-level modelling.</p>
+<pre class="r"><code>mod.re &lt;- lme4::lmer(y ~ 1 + x + (1 + x | grp), data=simdat)
+yhat.re &lt;- fitted(mod.re)
+plot(yhat.re, yhat, type=&quot;n&quot;, xlab=&quot;Random effects model predicted values&quot;, ylab=&quot;I-prior fitted values&quot;, main=&quot;Comparison between I-prior and random effects model predicted values&quot;)
+text(yhat.re, yhat, grp, col=grp, cex=1)
+abline(a=0, b=1)</code></pre>
+<p>[[<a href="https://github.com/haziqjamil/iprior/blob/master/images/Rplot6.jpg" class="uri">https://github.com/haziqjamil/iprior/blob/master/images/Rplot6.jpg</a>]]</p>
+<p>Of note, we did also try using the parsimonious method. In this simple example, there is virtually no difference between the two methods. The second example uses the parsimonious method on a real-world dataset.</p>
+</div>
+<div id="example-2-parsimonious-method" class="section level2">
+<h2>Example 2 (parsimonious method)</h2>
+<p>The High School and Beyond is a national longitudinal survey of of students from public and private high schools in the United States, with information such as students’ cognitive and non-cognitive skills, high school experiences, work experiences and future plans collected. Papers such as Raudenbush and Bryk (2002) and Raudenbush et. al. (2004) had analyzed this particular dataset, as mentioned in Rabe-Hesketh and Skrondal (2008).</p>
+<p>This dataset contains the variables <code>mathach</code>, a measure of mathematics achievement; <code>ses</code>, the socioeconomic status of the students based on parental education, occupation and income; and <code>schoolid</code>, the school identifier for the students. The original dataset contains 160 groups with varying number of observations per group (n=7185 in total). However, this smaller set contains only 16 randomly selected schools, such that the total sample size is n=661. This was mainly done for computational reasons to illustrate this example.</p>
+<p>Begin by loading the dataset and viewing a summary.</p>
+<pre class="r"><code>data(hsbsmall, package=&quot;iprior&quot;)
+summary(hsb.small)
+summary(hsb.small$schoolid)</code></pre>
+<p>We can then fit an I-prior model, with the aim of predicting mathematics achievement <code>mathach</code> from the <code>ses</code> variable, with the assumption that students’ <code>ses</code> varied from school to school. In other words, there is an interaction effect between <code>ses</code> and <code>schoolid</code>.</p>
+<pre class="r"><code>mod.iprior &lt;- iprior(mathach ~ ses + schoolid + ses:schoolid, data=hsb.small) #parsimonious method by default</code></pre>
+<p>The summary screen shows us the following:</p>
+<pre class="r"><code>&gt; summary(mod.iprior)
+
+Call:
+iprior(formula = mathach ~ ses + schoolid + ses:schoolid, data = hsb.small)
+
+RKHS used:
+Canonical (ses) 
+Pearson (schoolid) 
+with multiple scale parameters.
+
+Residuals:
+    Min.  1st Qu.   Median  3rd Qu.     Max. 
+-17.3100  -4.1930   0.2063   4.4230  15.5600 
+
+              Estimate    S.E.      z P[|Z&gt;z|]    
+(Intercept)    13.7376  0.2385 57.611   &lt;2e-16 ***
+lam1.ses        0.4199  0.1636  2.567     0.01 ** 
+lam2.schoolid   0.1324  0.0271  4.889   &lt;2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+EM converged to within 1e-07 tolerance. No. of iterations: 55
+Standard deviation of errors: 5.976 with S.E.: 0.1707
+T2 statistic: 17.03 on ??? degrees of freedom.
+Log-likelihood value: -2137.773 
+</code></pre>
+<p>We can produce a plot of fitted lines using the following code, which clearly shows different regression lines for each school:</p>
+<pre class="r"><code>attach(hsb.small)
+yhat &lt;- fitted(mod.iprior)
+grp &lt;- as.numeric(schoolid)
+plot(ses, mathach, type=&quot;n&quot;, main=&quot;I-prior fitted lines&quot;)
+for(i in unique(grp)){
+    text(ses[grp==i], mathach[grp==i], unique(schoolid)[i], col=i, cex=0.55)
+    lines(ses[grp==i], yhat[grp==i], col=i, lwd=2.5)
+}
+detach(hsb.small)</code></pre>
+<p>[[<a href="https://github.com/haziqjamil/iprior/blob/master/images/Rplot3.jpg" class="uri">https://github.com/haziqjamil/iprior/blob/master/images/Rplot3.jpg</a>]]</p>
+<p>Traditionally, one could also model this dataset using a random effects (random intercept and random slope) model. Let’s compare the fitted values of the I-prior model against the random effects model.</p>
+<pre class="r"><code>mod.re &lt;- lmer(mathach ~ 1 + ses + (1 + ses | schoolid), data=hsb.small)
+yhat.re &lt;- fitted(mod.re)
+plot(yhat.re, yhat, type=&quot;n&quot;, xlab=&quot;Random effects model predicted values&quot;, ylab=&quot;I-prior fitted values&quot;, main=&quot;Comparison between I-prior and random effects model predicted values&quot;)
+text(yhat.re, yhat, as.character(hsb.small$schoolid), col=grp, cex=0.55)
+abline(a=0, b=1)</code></pre>
+<p>[[<a href="https://github.com/haziqjamil/iprior/blob/master/images/Rplot4.jpg" class="uri">https://github.com/haziqjamil/iprior/blob/master/images/Rplot4.jpg</a>]]</p>
+<p>This plot indicates a good agreement between the two models, except perhaps at two particular schools: <code>schoolid=1433</code> and <code>schoolid=7688</code>, as evidenced by the skewed points at the top right of the plot. The root mean squared error (RMSE) for the I-prior model is slightly higher than that of the random effects model, 151.7 versus 151.5, respectively.</p>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+$(document).ready(function () {
+  $('tr.header').parent('thead').parent('table').addClass('table table-condensed');
+});
+
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
