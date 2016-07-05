@@ -75,8 +75,3 @@ Suppose an I-prior model was fit into the R object `mod`. A summary of the model
 * `plot(mod)` Produces plot of fitted regression curve, plot of fitted vs. residuals, and a QQ-plot of the residuals.
 * `logLik(mod)` Retrieves the log-likelihood value of the last parameter values of the EM algorithm.
 * `deviance(mod)` Retrieves the deviance, i.e. minus twice the log-likelihood.
-
-
-
-
-
