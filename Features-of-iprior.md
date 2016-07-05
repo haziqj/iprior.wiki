@@ -125,6 +125,32 @@ The above are all equivalent calls to fit the same model. Several model options 
 </tbody>
 </table>
 
+Advanced usage to fit complex models
+------------------------------------
+
+There are three types of kernel functions supported in the current version of the package: Pearson RKHS, Canonical RKHS and Fractional Brownian Motion (FBM) with Hurst coefficient `gamma`. The first kernel is specifically used for categorical variables, and in R this is used automatically if the object is of type `factor`. The other two kernels are meant to be used with continuous variables.
+
+By default, continuous variables are applied the Canonical RKHS. To use the FBM RKHS instead, the syntax is as follows:
+
+``` r
+iprior(y ~ x1 + x2 + x3, model = list(kernel = "FBM", Hurst = <value>))
+```
+
+where `<value>` is any number between `0` and `1`. The Hurst coefficient defaults to `0.5` without specifying it explicitly. In the above example, there are three explanatory variables but only a single definition of `"FBM"` was required. It is also possible to specify a specific kernel to each individual variable. For example,
+
+``` r
+iprior(y ~ x1 + x2 + x3, model = list(kernel = c("FBM", "Canonical", "FBM")))
+```
+
+will set the FBM kernel to variables `x1` and `x3`, and the Canonical kernel to `x2`. Note that at present, it is not possible to set different Hurst coefficients for different variables, although it is not clear whether this is beneficial or not.
+
+If the third variable happens to be a categorical variable for which a Pearson RKHS applies, then either of the following calls will work.
+
+``` r
+iprior(y ~ x1 + x2 + x3, model = list(kernel = c("FBM", "Canonical", "Pearson")))
+iprior(y ~ x1 + x2 + x3, model = list(kernel = c("FBM", "Canonical")))  # not explicitly specifying the last kernel
+```
+
 General-purpose functions built in
 ----------------------------------
 

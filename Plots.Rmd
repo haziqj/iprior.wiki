@@ -1,0 +1,82 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(iprior)
+```
+
+The predicted log likelihood feature is a built-in feature into the EM reporting of the `iprior()` function. The purpose is to give an indication to the user of how long the EM has left to converge. The increase in successive log-likelihood values are assumed to follow a geometric progression. The previous three log-likelihood values are used to calculate the common ratio, and this is used to calculate the predicted log-likelihood value. See the formula below:
+
+``` r
+At iteration i,
+    dloglik <- log.lik_i - log.lik_(i-1)
+    dloglikold <- log.lik_(i-1) - log.lik_(i-2)
+    a <- ifelse(0 < dloglik < dloglikold, dloglik/dloglikold, 0)
+    predloglik <- log.lik_(i-1) + dloglik/(1-a)
+```
+
+Part of this feature is also the ability to track the progression of the parameter estimates. However, when there are a lot of scale parameters, the EM feedback can get quite messy, so there is an option to turn this off. More on this in the section below.
+
+Also included is a separate function which allows the user to retrieve and manipulate the output of the predicted log-likelihood table and the parameter estimates. This is achieved by storing all the relevant values for each iteration. Thus far, it is not known whether this would impact the speed of the programme, although this might be the case for large sample sizes.
+
+## Using the predicted log-likelihood feature
+
+The feature is activated by including `progress = "full"` in the list of `control`. An example of the feature in action is given below.
+
+```{r ex1}
+data(cats, package = "MASS")
+mod.iprior <- iprior(Hwt ~ Bwt + Sex, data = cats, control = list(progress = "full"))
+```
+
+The table shows the log-likelihood and predicted log-likelihood values, given by the columns `Log-lik.` and `Pred.log-l.` respectively. The column `Delta_i,i-1` gives the increase in log-likelihood value from that iteration and the previous one. For example, the difference between the log-likelihood value at iteration 100 and iteration 99 is given in the table as `0.00263415`. The remaining columns are the estimates for the scale parameters `lambda` and precision parameter `psi`. To be clear, `psi = 1 / sigma ^ 2`, where `sigma` is the standard deviation of the errors.
+
+## Suppressing the parameter estimates
+
+As mentioned, the EM feedback can get very messy when the number of `lambda` parameters is large. To suppress the parameter estimates from the reporting, use the option `progress = "predloglik"`.
+
+```{r ex2}
+mod.iprior <- iprior(Hwt ~ Bwt + Sex, data = cats, control = list(progress = "predloglik"))
+```
+
+Note that by default, the predicted log-likelihood feature is turned off (i.e. `progress = "lite"`). In this case, only the log-likelihood values are reported at every iteration. To turn the programme completely silent, use `progress = "none"`. Another way of completely turning off this feature is by using `silent = TRUE`.
+
+## Controlling the number of feedback lines
+
+The number of feedback lines reported is determined by the report interval option `report`. By default, this is set to every 100 iterations, but this can be changes as in the example below.
+
+```{r ex3}
+mod.iprior <- iprior(Hwt ~ Bwt + Sex, data = cats, control = list(progress = "full", report = 1, maxit = 5))
+```
+
+## The function `progress()`
+
+There is also a separate function for which the user can extract the table, regardless of whether the progress option was called in running the I-prior model. The function `progress()` takes two arguments:
+
+* `object` being the fitted I-prior model (an object of class `ipriorMod`); and
+* `interval` being an optional argument to specify how many lines the table should be reporting on. Available options are
+    * `interval = "auto"` *(default)* The table will be trimmed  to show a maximum of 10 lines, including the zeroth and last iteration.
+    * `interval = "all"` As the name implies, the full table will be shown.
+    * `interval = c` where `c` is any numeric number. This displays the table at every `c`th iteration.
+
+Here's an example of how to use this function.
+
+```{r ex4}
+mod.iprior <- iprior(Hwt ~ Bwt + Sex, data = cats, control = list(progress = "none"))
+progress(mod.iprior, 250)
+```
+
+Even though the I-prior function was called without the `progress` option, the user is still able retrieve the progress table. Here, the `interval` option was set to 500, so every 500th iteration is reported. Because there was only a maximum of 684 iterations, there were only 3 lines to display. This `interval` option can of course be changed as required. This is useful to produce plots such as these:
+
+```{r ex5, echo = FALSE}
+tmp <- progress(mod.iprior, "all")
+plot(tmp$lambda1, type = "l", ylim = c(-0.1, 1), xlab = "Iteration", 
+     ylab = "Parameter estimate", col = "darksalmon", 
+     main = "Trace plot of parameter EM estimates", lwd = 1.8)
+lines(tmp$lambda2, col = "darkseagreen", lwd = 1.8)
+lines(tmp$psi, col = "dodgerblue2", lwd = 1.8)
+text(630, 0.96, "lambda1")
+text(630, 0.027, "lambda2")
+text(630, 0.507, "psi")
+```
