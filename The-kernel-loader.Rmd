@@ -30,7 +30,7 @@ To fit this model, simply call the `iprior()` function.
 
 ```{r mod1fit}
 mod1.fit <- iprior(mod1)
-summary(mod1.fit)
+(mod1.sum <- summary(mod1.fit))
 ```
 
 Any of the `control` options will work even for fitting an `ipriorKernel` object.
@@ -61,3 +61,19 @@ microbenchmark(
                 method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
 )
 ```
+
+The observed Fisher information matrix for the parameters is the Hessian matrix evaluated at the ML estimates. This is done by calling `optimHess()`. The squar root of the diagonals of the negative inversed observed Fisher matrix gives the standard errors of the parameters.
+
+```{r optimHess}
+Fish.matrix <- optimHess(par = res.optim$par, logLik, object = mod1)
+(se <- sqrt(diag(solve(-Fish.matrix))))
+```
+
+The standard errors as obtained by the EM algorithm are
+
+```{r seEM}
+mod1.sum$coefficients[, 2][-1]
+mod1.sum$psi.and.se[2]
+```
+
+which are slightly different, but not too far off. This is likely due to the Hessian computed being an approximation, whereas with the EM, the standard errors are calculated using an exact formula.

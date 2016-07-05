@@ -39,12 +39,13 @@ To fit this model, simply call the `iprior()` function.
 
 ``` r
 mod1.fit <- iprior(mod1)
-## Iteration 0:    Log-likelihood = -67.531760 .......
-## Iteration 100:  Log-likelihood = -56.348771 ........
-## Iteration 200:  Log-likelihood = -56.347912 .
-## Iteration 214:  Log-likelihood = -56.347910 
+## Iteration 0:    Log-likelihood = -205.74932 .......
+## Iteration 100:  Log-likelihood = -56.675126 ........
+## Iteration 200:  Log-likelihood = -56.351297 .......
+## Iteration 300:  Log-likelihood = -56.347923 ...
+## Iteration 339:  Log-likelihood = -56.347910 
 ## EM complete.
-summary(mod1.fit)
+(mod1.sum <- summary(mod1.fit))
 ## 
 ## Call:
 ## iprior(formula = stack.loss ~ ., data = stackloss)
@@ -65,7 +66,7 @@ summary(mod1.fit)
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 214
+## EM converged to within 1e-07 tolerance. No. of iterations: 339
 ## Standard deviation of errors: 3.075 with S.E.: 0.5046
 ## T2 statistic: 1.835 on ??? degrees of freedom.
 ## Log-likelihood value: -56.34791
@@ -84,14 +85,14 @@ Here we illustrate by minimised the deviance, which is equivalent to maximising 
 (res.optim <- optim(abs(rnorm(4)), fn = deviance, object = mod1, 
                     method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9)))
 ## $par
-## [1] -0.10516725  0.61128763  0.01128283  0.10229688
+## [1] -0.04080464 -0.22250274  0.01227539  0.10575689
 ## 
 ## $value
-## [1] 116.6573
+## [1] 112.6958
 ## 
 ## $counts
 ## function gradient 
-##       52       52 
+##       62       62 
 ## 
 ## $convergence
 ## [1] 0
@@ -102,7 +103,7 @@ Here we illustrate by minimised the deviance, which is equivalent to maximising 
 # Compare with EM algorithm
 coef(mod1.fit)[-1]  
 ##     lambda1     lambda2     lambda3         psi 
-##  0.04082635  0.22261151 -0.01226922  0.10574341
+##  0.04082709  0.22261455 -0.01226929  0.10574303
 deviance(mod1.fit)
 ## [1] 112.6958
 ```
@@ -118,7 +119,28 @@ microbenchmark(
                 method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
 )
 ## Unit: milliseconds
-##   expr       min       lq     mean   median       uq      max neval cld
-##     EM 123.64281 178.0627 210.6670 198.5094 238.0334 341.9412   100   b
-##  optim  85.94277 149.1476 187.0284 186.4510 221.5773 392.3584   100  a
+##   expr      min       lq     mean   median       uq      max neval cld
+##     EM 93.68764 165.1609 197.6957 186.6995 224.6051 316.2870   100   b
+##  optim 86.25637 133.9348 165.6239 157.4686 188.9623 264.6148   100  a
 ```
+
+The observed Fisher information matrix for the parameters is the Hessian matrix evaluated at the ML estimates. This is done by calling `optimHess()`. The squar root of the diagonals of the negative inversed observed Fisher matrix gives the standard errors of the parameters.
+
+``` r
+Fish.matrix <- optimHess(par = res.optim$par, logLik, object = mod1)
+(se <- sqrt(diag(solve(-Fish.matrix))))
+## [1] 0.02441282 0.14496813 0.01867885 0.03396939
+```
+
+The standard errors as obtained by the EM algorithm are
+
+``` r
+mod1.sum$coefficients[, 2][-1]
+##   lam1.Air.Flow lam2.Water.Temp lam3.Acid.Conc. 
+##          0.0250          0.1371          0.0104
+mod1.sum$psi.and.se[2]
+##            
+## 0.03470216
+```
+
+which are slightly different, but not too far off. This is likely due to the Hessian computed being an approximation, whereas with the EM, the standard errors are calculated using an exact formula.

@@ -1,0 +1,39 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(iprior)
+library(microbenchmark)
+```
+
+For simple models which are of the form `y = lam1*H1 + ... + lamp*Hp + <any interaction terms>`, the M-step involves a system of linear equations for which the closed form epxressions for the scale parameter `lambda` exists. Thus, each EM iteration is simply an updating routine of the parameters. This *closed form EM* procedure is well known and applies when the likelihood is of an exponential family form (which the I-prior model is, for such models).
+
+For more complex models, such as models which contain *higher order terms*, then closed form expressions of the M-step do not generally exist. Even if they do, it involves solving a system of polynomials in `lambda` which are of order two or greater. By higher order terms, we mean models of the form `y = lam1*H(1) + lam1^2 * H(1^2) + ... + <any interaction terms>` or similar. In this example, this model has a second order term for the scale parameter `lam1`. One could also specify even higher order terms, such as cubic or quartic terms, and add in any interactions - which would make the I-prior model very complex indeed. Note that `H(1)` is the kernel matrix for variable 1, and the term `H(1^2)` refers to the kernel matrix for the squared elements of variable 1 - and not the square of the matrix `H(1)`. 
+
+In order to fit such models, then a *regular EM* is employed, whereby the E-step is maximised by way of a built-in optimised in R. This is built into the current version of the package, and there is even an option for the user to force the `iprior()` function to use the regular EM if they so wish.
+
+We will use the `stackloss` dataset to illustrate the difference between the closed form EM and the regular EM.
+
+```{r mod, results = "hide"}
+mod.cf <- iprior(stack.loss ~ ., stackloss)
+mod.r  <- iprior(stack.loss ~ ., stackloss, control = list(force.regEM = TRUE))
+```
+```{r summod}
+summary(mod.cf)
+
+summary(mod.r)
+```
+
+We do expect similar, if not identical, results from both methods. The parameter estimates are comparable and the log-likelihood value differs by a minute amount (by 1 at the 5th decimal place). The explanation for the differing standard errors is that the regular EM will calculate these by inverting the negative Hessian evaluated at the maximum likelihood estimates, which is found by an approximation method, while the closed form EM uses an exact formula.
+
+In terms of timing, it is obvious that the closed form EM outperforms the regular EM by a factor of about 10:
+
+```{r timing}
+microbenchmark(
+  closed_form = iprior(stack.loss ~ ., stackloss, control = list(silent = TRUE)),
+  regular     = iprior(stack.loss ~ ., stackloss, control = list(silent = TRUE, force.regEM = TRUE)),
+  times       = 10
+)
+```
