@@ -1,8 +1,5 @@
 ---
-output: 
-  html_document: 
-    keep_md: yes
-    self_contained: no
+output: github_document
 ---
 
 ```{r setup, include=FALSE}
@@ -42,7 +39,7 @@ The parsimonious interactions method is called by default, but if one wishes to 
 
 A multi-level dataset (20 groups, 10 observations per group, thus sample size is 200) was simulated from the following random effects model:
 
-<img src="On-interactions_files/figure-html/re-model.png" width="350">
+<img src="On-interactions_files/figure-markdown_github/re-model.png" width="350">
 
 with `beta0 = 5`, `beta1 = -2`, `phi0 = 2`, `phi1 = 0.75` and `phi01 = 1.2`. The error standard deviation was `sigma = 0.5`. This dataset is available in the R/iprior package, and it is called `simdat`. 
 
