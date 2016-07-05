@@ -89,7 +89,7 @@ summary(mod.iprior1)
 plot(mod.iprior1, plots = "fitted")
 ```
 
-![](On-interactions_files/figure-html/sum.mod1-1.png)<!-- -->
+![](On-interactions_files/figure-html/sum.mod1-1.png)
 
 We can also look at how the I-prior fitted values compare against the fitted values from a random effects model. The random effects model was fitted in R using the package `lme4`, although there exists other packages to perform multi-level modelling.
 
@@ -104,13 +104,10 @@ plot(yhat.re, fitted(mod.iprior1), type = "n",
      main = "Comparison between I-prior and random effects model predicted values")
 text(yhat.re, fitted(mod.iprior1), grp, col = as.numeric(grp), cex = 0.8)
 abline(a = 0, b = 1)
-```
-
-![](On-interactions_files/figure-html/mod.mixed1-1.png)<!-- -->
-
-```r
 detach(simdat)
 ```
+
+![](On-interactions_files/figure-html/mod.mixed1-1.png)
 
 We can see look at the same model with parsimonious interactions. Note that the parsimonious option is called by default, so we do not need to specify it explicitly in the model call.
 
@@ -160,7 +157,7 @@ mod.iprior3 <- iprior(y ~ x + grp, data = simdat)
 plot(mod.iprior3, plots = "fitted")
 ```
 
-![](On-interactions_files/figure-html/plot.mod3-1.png)<!-- -->
+![](On-interactions_files/figure-html/plot.mod3-1.png)
 
 which is definitely not a good fit for this dataset.
 
@@ -168,4 +165,4 @@ which is definitely not a good fit for this dataset.
 
 One of the advantages of using I-prior models over the "classical" mixed models is that we can easily swap the Canonical kernel for the Fractional Brownian Motion kernel, which in effect does one-dimensional smoothing over the set of points. This could provide better predictive abilities. The plot of the fitted regression curve for a "multilevel one-dimensional smoothing" model using I-priors is shown below.
 
-![](On-interactions_files/figure-html/plot.mod4-1.png)<!-- -->
+![](On-interactions_files/figure-html/plot.mod4-1.png)
