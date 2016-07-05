@@ -1,0 +1,63 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(iprior)
+library(microbenchmark)
+```
+
+The main syntax to fit an I-prior model is by calling the function `iprior()`. However, it is also possible to fit the model in two stages. First, load the data into a `ipriorKernel` object, where the data is prepared and stored for further use. This `ipriorKernel` object can then be passed to the `iprior()` function to fit the model using an EM algorithm, or alternatively it is possible to directly maximise the (marginal) log-likelihood of the I-prior model using standard optimisation routines.
+
+## The kernel loader
+
+To load data into a `ipriorKernel` object, the syntax is exactly the same as fitting an I-prior model. Instead of calling `iprior()`, the user calls `kernL()` instead. Also, there is no `control = list()` options as these are mainly EM algorithm control options. To illustrate this, consider the `stackloss` dataset.
+
+```{r stackloss}
+str(stackloss)
+```
+
+To load the model `stack.loss ~ Air.Flow + Water.Temp + Acid.Conc.` into an `ipriorKernel` object, run the following code.
+
+```{r mod1}
+(mod1 <- kernL(stack.loss ~ ., data = stackloss))
+```
+
+Some basic information on the loaded kernel matrices are shown, such as the sample size, number of explanatory variables used, the number of unique scale parameters in the model and whether there are any interactions or not. Other `model = list()` control options which are used for the `iprior()` function can be used here as well. The information shown will adjust accordingly depending on what model options were chosen. This can be useful for verifying the correct model before fitting it.
+
+To fit this model, simply call the `iprior()` function.
+
+```{r mod1fit}
+mod1.fit <- iprior(mod1)
+summary(mod1.fit)
+```
+
+Any of the `control` options will work even for fitting an `ipriorKernel` object.
+
+## Maximising the marginal log-likelihood
+
+One of the advantages of having this two step approach to fitting I-prior models is the ability to use other optimisers to find the maximum likelihood estimates of the parameters. Functions such as `logLik()` and `deviance()` also work on `ipriorKernel` objects. Either of these, together with the `ipriorKernel` object is passed to an optimiser to find the ML estimates.
+
+Here we illustrate by minimised the deviance, which is equivalent to maximising the likelihood, by using the built-in function `optim()`.
+
+```{r optim}
+(res.optim <- optim(abs(rnorm(4)), fn = deviance, object = mod1, 
+                    method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9)))
+
+# Compare with EM algorithm
+coef(mod1.fit)[-1]  
+deviance(mod1.fit)
+```
+
+In this case we can see that either method gives the same results. Any optimiser can be used, as long as 1) it does not require a gradient function to be supplied, and 2) parameter constraints can be specified. The `optim` with `method = "L-BFGS-B"` is one such method. The only constraint required on the parameters is that `psi` must not be zero - otherwise, the variance parameter will be infinite. We can't exactly let psi reach zero, so setting this to a very small number (such as `1e-9`) avoids any numerical problems.
+
+As for timing, the two methods are pretty similar in run time, with `optim` probably being slightly faster. Typically, the EM takes more iterations to reach convergence than a direct optimisation, but generally each EM iteration is faster than an each evaluation of the function in `optim`.
+
+```{r comparetime}
+microbenchmark(
+  EM    = iprior(mod1, control = list(silent = TRUE)),
+  optim = optim(par = abs(rnorm(4)), fn = deviance, object = mod1, 
+                method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
+)
+```
