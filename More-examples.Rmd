@@ -1,0 +1,296 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(devtools)
+library(iprior)
+library(R2MLwiN)
+library(lme4)
+library(jmcm)
+library(caret)
+```
+
+## Example 1: Multilevel models
+
+(Normalised) GCSE scores at age 16. 4,059 pupils at 65 inner-London schools. Also have a school-wide regressor, which is the average London reading test for each school taken when the pupils were aged 11. We fit two models: 1) A random intercept model and 2) A random intercept and random slope model. Correspondingly, our I-prior regression function space is a Pearson RKHS and a ANOVA RKHS respectively.
+
+```{r dataset1}
+data(tutorial, package = "R2MLwiN")
+str(tutorial[,c("normexam", "school", "avslrt")])
+```
+
+```{r iprior1}
+# Model 1: Pearson RKHS
+mod1 <- iprior(normexam ~ school, data = tutorial, control = list(silent = TRUE, maxit = 1))
+summary(mod1) 
+
+# Model 2: ANOVA RKHS
+mod2 <- iprior(normexam ~ school * avslrt, data = tutorial, control = list(silent = TRUE, maxit = 1))
+summary(mod2) 
+```
+
+Plots to compare the predicted values against standard multilevel models.
+
+```{r plot1, echo = FALSE}
+# Varying intercept model
+mod1a <- lmer(normexam ~ 1 + (1 | school), tutorial)
+summary(mod1a)
+
+# Varying slopes model
+mod2a <- lmer(normexam ~ 1 + avslrt + (1 + avslrt| school), tutorial)
+summary(mod2a)
+
+plot(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), type="n", 
+     main="Varying intercept model", 
+     xlab="Standard multilevel model estimates", 
+     ylab="I-prior estimates")
+text(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), levels(tutorial$school),
+     col=1:length(unique(fitted(mod1))))
+abline(0, 1)
+
+plot(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), type="n", 
+     main="Varying slopes model", 
+     xlab="Standard multilevel model estimates", 
+     ylab="I-prior estimates")
+text(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), levels(tutorial$school),
+     col=1:length(unique(fitted(mod2))))
+abline(0, 1)
+```
+
+## Example 2: Longitudinal data analysis
+
+A longitudinal data set consisting of weights of 60 cows. Each were assigned randomly to two treatment groups A and B, and their body weight recording in kilogram. The animals were weighed 11 times over a 133-day period; the first 10 measurements for each animal were made at two-week intervals and the last measurement was made one week later. Since no observation was missing, it is considered to be a balanced longitudinal dataset. This experiment was reported by Kenward (1987) and is available in the R package `jmcm`.
+
+```{r dataset2}
+data(cattle, package = "jmcm")
+cattle$id <- as.factor(cattle$id)
+str(cattle)
+```
+
+```{r iprior2.1}
+# Model 1: weight ~ f(time)
+mod1.fit <- iprior(weight ~ day, data = cattle, model = list(kernel = "FBM"),
+                   control = list(silent = TRUE))
+summary(mod1.fit) 
+plot(mod1.fit, plots = "fitted")
+```
+```{r iprior2.2}
+# Model 2: weight ~ f(time) + f(cow index) + f(time dependent cow index)
+mod2.fit <- iprior(weight ~ day + id + id:day, data = cattle, 
+                   model = list(kernel = "FBM"),
+                   control = list(silent = TRUE))
+summary(mod2.fit) 
+plot(mod2.fit, plots = "fitted")
+```
+```{r iprior2.3}
+## Model 3: weight ~ f(time) + f(treatment) + f(time dependent treatment)
+mod3.fit <- iprior(weight ~ day + group + group:day, data = cattle, 
+                   model = list(kernel = "FBM"),
+                   control = list(silent = TRUE))
+summary(mod3.fit) 
+plot(mod3.fit, plots = "fitted")
+```
+```{r iprior2.4}
+# Model 4: weight ~ f(time) + f(cow index) +  f(treatment) 
+#                   + f(time dependent cow index) 
+#                   + f(time dependent treatment)
+mod4 <- kernL(weight ~ day + id + group + id:day + group:day, data = cattle,
+              model = list(kernel = "FBM"))
+mod4.fit <- iprior(mod4, control = list(silent = TRUE, maxit = 100))
+mod4.optim <- optim(mod4.fit$coef[-1], deviance, object = mod4,
+                    method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
+mod4.fit <- iprior(mod4, control = list(lambda = mod4.optim$par[-4],
+                                        psi    = mod4.optim$par[4],
+                                        silent = F))
+summary(mod4.fit) 
+plot(mod4.fit, plots = "fitted")
+```
+```{r iprior2.5}
+# Model 5: weight ~ f(time) + f(cow index) +  f(treatment) 
+#                   + f(time dependent cow index) 
+#                   + f(time dependent treatment)
+#                   + f(time dependent and treatment dependent cow index)
+mod5 <- kernL(weight ~ (day + id + group)^2, data = cattle,
+              model = list(kernel = "FBM"))
+mod5.fit <- iprior(mod5, control = list(silent = TRUE, maxit = 100))
+mod5.optim <- optim(mod5.fit$coef[-1], deviance, object = mod5,
+                    method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
+mod5.fit <- iprior(mod5, control = list(lambda = mod5.optim$par[-4],
+                                        psi    = mod5.optim$par[4],
+                                        silent = TRUE))
+summary(mod5.fit) 
+plot(mod5.fit, plots = "fitted")
+```
+
+```{r tabcompare2, echo = FALSE}
+tabmod <- cbind(
+   # "Model"=paste0("mod", 1:5),
+   "Log-likelihood" = c(mod1.fit$log.lik, mod2.fit$log.lik, 
+                        mod3.fit$log.lik, mod4.fit$log.lik, 
+                        mod5.fit$log.lik),
+   "Error s.d."     = 1 / sqrt(c(mod1.fit$psi, mod2.fit$psi, 
+                                 mod3.fit$psi, mod4.fit$psi, 
+                                 mod5.fit$psi)),
+   "No. of lambda"  = c(1, 2, 2, 3, 3)
+)
+row.names(tabmod) <- c("mod1 (time)", "mod2 (time & cow)", 
+                       "mod3 (time & treat)", "mod4 (time, cow & treat)", 
+                       "mod5 (time & cow:treat)")
+as.data.frame(tabmod)
+```
+
+## Example 3: Regression with functional covariate
+
+Consider the `caret::tecator` dataset, which contains samples spectrometric curve of absorbances of 215 pieces of finely chopped meat, along with their water, fat and protein content. Absorption data has not been measured continuously, but instead 100 distinct wavelengths were obtained. The following figure shows a sample of 10 such spectrometric curves.
+
+```{r dataset3, echo = FALSE}
+data(tecator)
+endpoints <- as.data.frame(endpoints)
+colnames(endpoints) <- c("water", "fat", "protein")
+
+# Plot of 10 random spectra predicting fat content 
+# (reproduced from package caret, v6.0-68)
+set.seed(1)
+inSubset <- sample(1:dim(endpoints)[1], 10)
+
+absorpSubset <- absorp[inSubset,]
+endpointSubset <- endpoints$fat[inSubset]
+
+newOrder <- order(absorpSubset[,1])
+absorpSubset <- absorpSubset[newOrder,]
+endpointSubset <- endpointSubset[newOrder]
+
+plotColors <- rainbow(10)
+
+plot(absorpSubset[1,], type = "n", ylim = range(absorpSubset), xlim = c(0, 105), 
+     xlab = "Wavelength index", ylab = "Absorption")
+for (i in 1:10) {
+   points(absorpSubset[i, ], type = "l", col = plotColors[i], lwd = 2)
+   text(105, absorpSubset[i, 100], endpointSubset[i], col = plotColors[i])
+}
+title("Fat content predictor profiles for 10 random samples")
+```
+
+We will fit an I-prior curve on this dataset to predict fat content with three different kernels: 1) Canonical, 2) FBM (gamma = 0.5) and 3) FBM (gamma = 0.99). First differences of the wavelengths were taken and fitted. First differences are taken.
+
+```{r firstdif}
+# Prepare data for iprior
+# n = 215, use first 160 for training
+absorp2 <- absorp ^ 2  # squared terms
+absorp3 <- absorp ^ 3  # cubic terms
+absorpTrain <- -t(diff(t(absorp)))	# this takes first differences using diff()
+absorpTest <- absorpTrain[161:215,]
+absorpTrain <- absorpTrain[1:160,]
+
+# Quadratic terms
+absorpTrain2 <- -t(diff(t(absorp2)))
+absorpTest2 <- absorpTrain2[161:215,]
+absorpTrain2 <- absorpTrain2[1:160,]
+
+# Cubic terms
+absorpTrain3 <- -t(diff(t(absorp3)))
+absorpTest3 <- absorpTrain3[161:215,]
+absorpTrain3 <- absorpTrain3[1:160,]
+
+# Responses
+fatTrain <- endpoints$fat[1:160]
+fatTest <- endpoints$fat[161:215]
+```
+
+```{r iprior3.1}
+# Model 1: Canonical RKHS (linear)
+mod1 <- iprior(y = fatTrain, absorpTrain, control = list(progress = "none"))
+summary(mod1)
+```
+```{r iprior3.2}
+# Model 2: Canonical RKHS (quadratic)
+mod2 <- iprior(y = fatTrain, absorpTrain, absorpTrain2, 
+               model = list(order = c("1", "1^2")),
+               control = list(progress = "none"))
+summary(mod2)
+```
+```{r iprior3.3}
+# Model 3: Canonical RKHS (cubic) 
+mod3 <- iprior(y = fatTrain, absorpTrain, absorpTrain2, absorpTrain3,
+               model = list(order = c("1", "1^2", "1^3")),
+               control = list(progress = "none"))
+summary(mod3)
+```
+```{r iprior3.4, warning = FALSE}
+# Model 4: FBM RKHS (Hurst = 0.5) 1.8467 265.2988
+mod4 <- iprior(y = fatTrain, absorpTrain, model = list(kernel = "FBM"), 
+               control = list(progress = "none", maxit = 1000))
+mod4.optim <- optim(c(mod4$lambda, mod4$psi), fn = deviance, object = mod4, 
+                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
+mod4 <- iprior(y = fatTrain, absorpTrain, model = list(kernel = "FBM"), 
+               control = list(progress = "none", 
+                              lambda   = mod4.optim$par[1], 
+                              psi      = mod4.optim$par[2]))
+summary(mod4)
+```
+```{r iprior3.5, warning = FALSE}
+# Model 5: FBM RKHS (Hurst = 0.62)
+mod5 <- iprior(y = fatTrain, absorpTrain, 
+               model = list(kernel = "FBM", Hurst = 0.62), 
+               control = list(progress = "none", maxit = 1000))
+mod5.optim <- optim(c(mod5$lambda, mod5$psi), fn = deviance, object = mod5, 
+                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
+mod5 <- iprior(y = fatTrain, absorpTrain, 
+               model = list(kernel = "FBM", Hurst = 0.62), 
+               control = list(progress = "none",
+                              lambda   = mod5.optim$par[1], 
+                              psi      = mod5.optim$par[2]))
+summary(mod5)
+```
+```{r iprior3.6, warning = FALSE}
+## Model 6: FBM RKHS (Hurst = 0.99)
+mod6 <- iprior(y = fatTrain, absorpTrain, 
+               model = list(kernel = "FBM", Hurst = 0.99), 
+               control = list(progress = "none", maxit = 1000))
+mod6.optim <- optim(c(mod6$lambda, mod5$psi), fn = deviance, object = mod6, 
+                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
+mod6 <- iprior(y = fatTrain, absorpTrain, 
+               model = list(kernel = "FBM", Hurst = 0.99), 
+               control = list(progress = "none",
+                              lambda   = mod6.optim$par[1], 
+                              psi      = mod6.optim$par[2]))
+summary(mod6)
+```
+
+```{r tabcompare3, echo = FALSE}
+RMSE.Train1 <- mod1$sigma	#RMSE of training set
+fatTestPredicted1 <- predict(mod1, list(absorpTest))
+RMSE.Test1 <- sqrt(mean((fatTestPredicted1 - fatTest) ^ 2)) #RMSE of test set
+
+RMSE.Train2 <- mod2$sigma	#RMSE of training set
+fatTestPredicted2 <- predict(mod2, list(absorpTest, absorpTest2))
+RMSE.Test2 <- sqrt(mean((fatTestPredicted2 - fatTest) ^ 2)) #RMSE of test set
+
+RMSE.Train3 <- mod3$sigma	#RMSE of training set
+fatTestPredicted3 <- predict(mod3, list(absorpTest, absorpTest2, absorpTest3))
+RMSE.Test3 <- sqrt(mean((fatTestPredicted3 - fatTest) ^ 2)) #RMSE of test set
+
+RMSE.Train4 <- mod4$sigma	#RMSE of training set
+fatTestPredicted4 <- predict(mod4, list(absorpTest))
+RMSE.Test4 <- sqrt(mean((fatTestPredicted4 - fatTest) ^ 2)) #RMSE of test set
+
+RMSE.Train5 <- mod5$sigma	#RMSE of training set
+fatTestPredicted5 <- predict(mod5, list(absorpTest))
+RMSE.Test5 <- sqrt(mean((fatTestPredicted5 - fatTest) ^ 2)) #RMSE of test set
+
+RMSE.Train6 <- mod6$sigma	#RMSE of training set
+fatTestPredicted6 <- predict(mod6, list(absorpTest))
+RMSE.Test6 <- sqrt(mean((fatTestPredicted6 - fatTest) ^ 2)) #RMSE of test set
+
+tab <- c(mod1$log.lik, RMSE.Train1, RMSE.Test1)
+tab <- rbind(tab, c(mod2$log.lik,RMSE.Train2, RMSE.Test2))
+tab <- rbind(tab, c(mod3$log.lik,RMSE.Train3, RMSE.Test3))
+tab <- rbind(tab, c(mod4$log.lik,RMSE.Train4, RMSE.Test4))
+tab <- rbind(tab, c(mod5$log.lik,RMSE.Train5, RMSE.Test5))
+tab <- rbind(tab, c(mod6$log.lik,RMSE.Train6, RMSE.Test6))
+rownames(tab) <- c("Linear", "Quadratic", "Cubic", "FBM gam=0.50", "FBM gam=0.62", "FBM gam=0.99")
+colnames(tab) <- c("Log-lik", "Training", "Test")
+tab
+```

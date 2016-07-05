@@ -67,13 +67,14 @@ We can also look at how the I-prior fitted values compare against the fitted val
 
 ```{r mod.mixed1, results = "hold"}
 attach(simdat)
+plotColours <- rainbow(length(unique(grp)))
 mod.re <- lme4::lmer(y ~ 1 + x + (1 + x | grp))
 yhat.re <- fitted(mod.re)
 plot(yhat.re, fitted(mod.iprior1), type = "n", 
      xlab = "Random effects model predicted values", 
      ylab = "I-prior fitted values", 
      main = "Comparison between I-prior and random effects model predicted values")
-text(yhat.re, fitted(mod.iprior1), grp, col = as.numeric(grp), cex = 0.8)
+text(yhat.re, fitted(mod.iprior1), grp, col = plotColours[as.numeric(grp)], cex = 0.8)
 abline(a = 0, b = 1)
 detach(simdat)
 ```
