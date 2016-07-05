@@ -1,0 +1,82 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(iprior)
+```
+
+This section of the wiki describes available features inside the R/iprior package. Details are also available in the help files of the package, which can be accessed via `?iprior`.
+
+## Model fitting
+
+The package was designed to mimic the `lm()` linear model in R. As such, many of the functionalities that come with `lm()` are also available with `iprior()`. Firstly, the basic syntax to regress the response variable `y` against the explanatory variable `x = data.frame(x1, x2, x3)` using an I-prior model is:
+
+```{r syntax, eval = FALSE}
+# Formula fit
+iprior(y ~ ., data = x)
+iprior(y ~ x1 + x2 + x3, data = x)
+
+# Non-formula fit
+iprior(y, x$x1, x$x2, x$x3)
+```
+
+The above are all equivalent calls to fit the same model. Several model options can be called to give fit more complex models. These are summarised in the two tables below (one for formula syntax, and the other for non-formula):
+
+#### Formula fit syntax
+
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| Model                                         | Formula syntax                | Options                                   |
++===============================================+===============================+===========================================+
+| `y = lam1*H1 + lam2*H2 + lam3*H3 + eps`       | `y ~ x1 + x2 + x3`            | None                                      |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| `y = lam(H1 + H2 + H3) + eps`                 | `y ~ x1 + x2 + x3`            | `model = list(one.lam = TRUE)`            |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| `y = lam1*H1 + lam2*H2 + lam1*lam2*H1*H2`     | `y ~ x1 + x2 + x1:x2`         | None                                      |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| `y = lam1*H1 + lam2*H2 + lam3*H12`            | `y ~ x1 + x2 + x1:x2`         | `model = list(parsm = FALSE)`             |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| `y = lam1*H1 + lam1^2 * H1^2 + lam2*H2 + eps` | `y ~ x1 + I(x1^2) + x2`       | `model = list(order = c("1", "1^2", "2")` |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| `y = lam1*H1 + lam2 * H1^2 + lam3*H2 + eps`   | `y ~ x1 + I(x1^2) + x2`       | None                                      |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+| `y = lam1(H1 + H2) + lam2*H3 + eps`           | *unable to fit using formula* | N/A                                       |
++-----------------------------------------------+-------------------------------+-------------------------------------------+
+
+#### Non-formula fit syntax
+
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| Model                                         | Non-formula syntax            | Options                                                |
++===============================================+===============================+========================================================+
+| `y = lam1*H1 + lam2*H2 + lam3*H3 + eps`       | `y, x[, 1], x[, 2], x[, 3]`   | None                                                   |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| `y = lam(H1 + H2 + H3) + eps`                 | `y, x`                        | None                                                   |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| `y = lam1*H1 + lam2*H2 + lam1*lam2*H1*H2`     | `y, x[, 1], x[, 2]`           | `model = list(interactions = c("1:2")`                 |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| `y = lam1*H1 + lam2*H2 + lam3*H12`            | `y, x[, 1], x[, 2]`           | `model = list(interactions = c("1:2"), parsm = FALSE)` |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| `y = lam1*H1 + lam1^2 * H1^2 + lam2*H2 + eps` | `y, x[, 1], x[, 1]^2, x[, 2]` | `model = list(order = c("1", "1^2", "2")`              |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| `y = lam1*H1 + lam2 * H1^2 + lam3*H2 + eps`   | `y, x[, 1], x[, 1]^2, x[, 2]` | None                                                   |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+| `y = lam1(H1 + H2) + lam2*H3 + eps`           | `y, x[, c(1, 2)], x[, 2]`     | None                                                   |
++-----------------------------------------------+-------------------------------+--------------------------------------------------------+
+
+## General-purpose functions built in
+
+Suppose an I-prior model was fit into the R object `mod`. A summary of the model fit can be obtained by calling `summary(mod)`. Other useful functions are:
+
+* `coef(mod)` Gets the coefficients of the I-prior model. Individual parameters can be obtained too: `mod$alpha`, `mod$lambda`, `mod$psi`, and `mod$sigma` (which is `1 / sqrt(mod$psi)`).
+* `fitted(mod)` Gets the predicted `y` values, i.e. the posterior estimates of the I-prior model for the responses.
+* `resid(mod)` Gets the residuals of the I-prior model.
+* `predict(mod, newdata)` Obtain predicted values at `newdata`. Note that `newdata` has to be a similarly structured dataframe as the dataframe used to fit the I-prior model, if using formula. Otherwise, this is a list if using non-formula.
+* `plot(mod)` Produces plot of fitted regression curve, plot of fitted vs. residuals, and a QQ-plot of the residuals.
+* `logLik(mod)` Retrieves the log-likelihood value of the last parameter values of the EM algorithm.
+* `deviance(mod)` Retrieves the deviance, i.e. minus twice the log-likelihood.
+
+
+
+
+
