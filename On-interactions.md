@@ -1,7 +1,7 @@
 
 
 
-> This section describing the ANOVA RKKS is incomplete.
+> This section describing the ANOVA RKKS is not yet complete.
 
 In an I-prior model, an interaction between two variables is essentially the Hadamard product between the two kernel matrices. We are typically interested in interactions between a set of data `x1` which induces a Canonical RKHS of functions, and `x2` which induces a Pearson RKHS of functions. This interaction effect is akin to modelling "varying slopes and intercept" in a multilevel model - without the interaction then it would be like fitting a "varying intercepts" model. Technically, the set of `x1` and `x2` (with the interactions) induces a reproducing kernel Krein (RKKS) space of functions, and this space is called the ANOVA RKKS. 
 
@@ -15,6 +15,7 @@ The second method is the *parsimonious method*. Here, the scale parameter for th
 
 The `iprior()` function can handle both of these methods, either through a formula or  non-formula call to the function:
 
+
 ```r
 # These are all equivalent calls using formula input
 iprior(y ~ (x1 + x2) ^ 2, data)
@@ -25,168 +26,146 @@ iprior(y ~ . ^ 2, data)
 # This is how to call interactions not using formula
 iprior(y, x1, x2, model = list(interactions = c("1:2")))
 ```
+
 The parsimonious interactions method is called by default, but if one wishes to do the  non-parsimonious method, one simply needs to add to the model option list `parsm = FALSE`.
 
-## Example 1 (non-parsimonious method)
+## Illustrated example with simulated dataset
 
-A multi-level dataset (j=20 groups, 10 observations per group, thus n=200) was simulated from the following random effects model:
+A multi-level dataset (20 groups, 10 observations per group, thus sample size is 200) was simulated from the following random effects model:
 
 <img src="On-interactions_files/figure-html/re-model.png" width="350">
 
-with `beta0=5`, `beta1=-2`, `phi0=2`, `phi1=0.75` and `phi01=1.2`. The error standard deviation was `sigma=0.5`. This dataset is available in the R/iprior package, and it is called `simdat`. 
+with `beta0 = 5`, `beta1 = -2`, `phi0 = 2`, `phi1 = 0.75` and `phi01 = 1.2`. The error standard deviation was `sigma = 0.5`. This dataset is available in the R/iprior package, and it is called `simdat`. 
 
 
 ```r
-data(simdat, package="iprior")
-summary(simdat)
+data(simdat, package = "iprior")
+str(simdat)
+## 'data.frame':	200 obs. of  3 variables:
+##  $ y  : num  3.53 3.44 4.15 4.91 5.13 ...
+##  $ x  : num  2.556 1.592 0.875 0.804 1.888 ...
+##  $ grp: Factor w/ 20 levels "1","2","3","4",..: 1 1 1 1 1 1 1 1 1 1 ...
 ```
 
-```
-##        y                 x                grp     
-##  Min.   :-7.4622   Min.   :0.02336   1      : 10  
-##  1st Qu.:-0.1204   1st Qu.:1.19668   2      : 10  
-##  Median : 2.2546   Median :2.12091   3      : 10  
-##  Mean   : 1.7449   Mean   :2.04055   4      : 10  
-##  3rd Qu.: 3.9488   3rd Qu.:2.93540   5      : 10  
-##  Max.   :10.9593   Max.   :3.99497   6      : 10  
-##                                      (Other):140
-```
+We can fit an I-prior model to this data set using the command below. 
 
-We can fit an I-prior model to this data set as follows:
+
 ```r
-mod.iprior <- iprior(y ~ x + grp + x:grp, data=simdat, parsm=F, report.int=500)
+mod.iprior1 <- iprior(y ~ x + grp + x:grp, data = simdat, 
+                      model = list(parsm = FALSE))
 ```
 
-Calling `summary(mod.iprior)` reveals the following output:
+We can call `summary(mod.iprior)` to see inspect the model fit, and `plot(mod.iprior)` to look at the fitted regression lines on the dataset.
+
+
 ```r
-> summary(mod.iprior)
+summary(mod.iprior1)
+## 
+## Call:
+## iprior(formula = y ~ x + grp + x:grp, data = simdat)
+## 
+## RKHS used:
+## Pearson (grp) 
+## Canonical (x) 
+## with multiple scale parameters.
+## 
+## Residuals:
+##    Min. 1st Qu.  Median 3rd Qu.    Max. 
+## -0.8252 -0.1515  0.1574  0.4726  1.2680 
+## 
+##             Estimate   S.E.      z P[|Z>z|]    
+## (Intercept)   1.7449 0.0389 44.840   <2e-16 ***
+## lam1.x        0.0385 0.0155  2.486    0.013 *  
+## lam2.grp      0.0224 0.0033  6.812   <2e-16 ***
+## lam3.x:grp    0.0114 0.0017  6.788   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## EM converged to within 1e-07 tolerance. No. of iterations: 3756
+## Standard deviation of errors: 0.5243 with S.E.: 0.0292
+## T2 statistic: 38.6 on ??? degrees of freedom.
+## Log-likelihood value: -253.1099
 
-Call:
-iprior(formula = y ~ x + grp + x:grp, data = simdat, parsm = F)
-
-RKHS used:
-Canonical (x) 
-Pearson (grp) 
-with multiple scale parameters.
-
-Residuals:
-   Min. 1st Qu.  Median 3rd Qu.    Max. 
--0.8252 -0.1515  0.1574  0.4726  1.2680 
-
-            Estimate   S.E.      z P[|Z>z|]    
-(Intercept)   1.7449 0.0458 38.118   <2e-16 ***
-lam1.x        0.0385 0.0237  1.626    0.104    
-lam2.grp      0.0224 0.0040  5.660   <2e-16 ***
-lam3.x:grp    0.0114 0.0020  5.608   <2e-16 ***
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
-
-EM converged to within 1e-07 tolerance. No. of iterations: 4267
-Standard deviation of errors: 0.5243 with S.E.: 0.0344
-T2 statistic: 38.6 on ??? degrees of freedom.
-Log-likelihood value: -253.1099 
-
+plot(mod.iprior1, plots = "fitted")
 ```
 
-The following code plots the fitted I-prior lines to the dataset.
+![](On-interactions_files/figure-html/sum.mod1-1.png)<!-- -->
+
+We can also look at how the I-prior fitted values compare against the fitted values from a random effects model. The random effects model was fitted in R using the package `lme4`, although there exists other packages to perform multi-level modelling.
+
+
 ```r
 attach(simdat)
-yhat <- fitted(mod.iprior)
-grp <- as.numeric(grp)
-plot(x, y, type="n", main="I-prior fitted lines")
-for(i in unique(grp)){
-	text(x[grp==i], y[grp==i], i, col=i)
-	lines(x[grp==i], yhat[grp==i], col=i, lwd=1.5)
-}
+mod.re <- lme4::lmer(y ~ 1 + x + (1 + x | grp))
+yhat.re <- fitted(mod.re)
+plot(yhat.re, fitted(mod.iprior1), type = "n", 
+     xlab = "Random effects model predicted values", 
+     ylab = "I-prior fitted values", 
+     main = "Comparison between I-prior and random effects model predicted values")
+text(yhat.re, fitted(mod.iprior1), grp, col = as.numeric(grp), cex = 0.8)
+abline(a = 0, b = 1)
+```
+
+![](On-interactions_files/figure-html/mod.mixed1-1.png)<!-- -->
+
+```r
 detach(simdat)
 ```
 
-[[https://github.com/haziqjamil/iprior/blob/master/images/Rplot5.jpg]]
+We can see look at the same model with parsimonious interactions. Note that the parsimonious option is called by default, so we do not need to specify it explicitly in the model call.
 
-We can also look at how the I-prior fitted values compare against the fitted values from a random effects model. The random effects model was fitted in R using the package `lme4`, although many other packages offer multi-level modelling.
+
 ```r
-mod.re <- lme4::lmer(y ~ 1 + x + (1 + x | grp), data=simdat)
-yhat.re <- fitted(mod.re)
-plot(yhat.re, yhat, type="n", xlab="Random effects model predicted values", ylab="I-prior fitted values", main="Comparison between I-prior and random effects model predicted values")
-text(yhat.re, yhat, grp, col=grp, cex=1)
-abline(a=0, b=1)
+mod.iprior2 <- iprior(y ~ x + grp + x:grp, data = simdat)
 ```
 
-[[https://github.com/haziqjamil/iprior/blob/master/images/Rplot6.jpg]]
-
-Of note, we did also try using the parsimonious method. In this simple example, there is virtually no difference between the two methods. The second example uses the parsimonious method on a real-world dataset.
-
-## Example 2 (parsimonious method)
-The High School and Beyond is a national longitudinal survey of of students from public and private high schools in the United States, with information such as students' cognitive and non-cognitive skills, high school experiences, work experiences and future plans collected. Papers such as Raudenbush and Bryk (2002) and Raudenbush et. al. (2004) had analyzed this particular dataset, as mentioned in Rabe-Hesketh and Skrondal (2008). 
-
-This dataset contains the variables `mathach`, a measure of mathematics achievement; `ses`, the socioeconomic status of the students based on parental education, occupation and income; and `schoolid`, the school identifier for the students. The original dataset contains 160 groups with varying number of observations per group (n=7185 in total). However, this smaller set contains only 16 randomly selected schools, such that the total sample size is n=661. This was mainly done for computational reasons to illustrate this example.
-
-Begin by loading the dataset and viewing a summary.
 ```r
-data(hsbsmall, package="iprior")
-summary(hsb.small)
-summary(hsb.small$schoolid)
+summary(mod.iprior2)
+## 
+## Call:
+## iprior(formula = y ~ x + grp + x:grp, data = simdat)
+## 
+## RKHS used:
+## Pearson (grp) 
+## Canonical (x) 
+## with multiple scale parameters.
+## 
+## Residuals:
+##    Min. 1st Qu.  Median 3rd Qu.    Max. 
+## -0.8229 -0.1519  0.1566  0.4727  1.2690 
+## 
+##             Estimate   S.E.      z  P[|Z>z|]    
+## (Intercept)   1.7449 0.0390 44.696 < 2.2e-16 ***
+## lam1.x        0.4690 0.0400 11.739 < 2.2e-16 ***
+## lam2.grp      0.0236 0.0013 17.866 < 2.2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## EM converged to within 1e-07 tolerance. No. of iterations: 2449
+## Standard deviation of errors: 0.526 with S.E.: 0.0276
+## T2 statistic: 37.55 on ??? degrees of freedom.
+## Log-likelihood value: -255.4543
 ```
 
-We can then fit an I-prior model, with the aim of predicting mathematics achievement `mathach` from the `ses` variable, with the assumption that students' `ses` varied from school to school. In other words, there is an interaction effect between `ses` and `schoolid`.
+There is virtually no difference between the two models for this simple example, although for more complex models there might be. Of note, the standard deviation of errors in `mod.iprior2` is comparable to that of `mod.iprior1`.
+
+And to illustrate the fact that having no interactions is similar to modelling varying intercepts only, we do the following:
+
+
 ```r
-mod.iprior <- iprior(mathach ~ ses + schoolid + ses:schoolid, data=hsb.small) #parsimonious method by default
+mod.iprior3 <- iprior(y ~ x + grp, data = simdat)
 ```
 
-The summary screen shows us the following:
 ```r
-> summary(mod.iprior)
-
-Call:
-iprior(formula = mathach ~ ses + schoolid + ses:schoolid, data = hsb.small)
-
-RKHS used:
-Canonical (ses) 
-Pearson (schoolid) 
-with multiple scale parameters.
-
-Residuals:
-    Min.  1st Qu.   Median  3rd Qu.     Max. 
--17.3100  -4.1930   0.2063   4.4230  15.5600 
-
-              Estimate    S.E.      z P[|Z>z|]    
-(Intercept)    13.7376  0.2385 57.611   <2e-16 ***
-lam1.ses        0.4199  0.1636  2.567     0.01 ** 
-lam2.schoolid   0.1324  0.0271  4.889   <2e-16 ***
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
-
-EM converged to within 1e-07 tolerance. No. of iterations: 55
-Standard deviation of errors: 5.976 with S.E.: 0.1707
-T2 statistic: 17.03 on ??? degrees of freedom.
-Log-likelihood value: -2137.773 
-
+plot(mod.iprior3, plots = "fitted")
 ```
 
-We can produce a plot of fitted lines using the following code, which clearly shows different regression lines for each school:
-```r
-attach(hsb.small)
-yhat <- fitted(mod.iprior)
-grp <- as.numeric(schoolid)
-plot(ses, mathach, type="n", main="I-prior fitted lines")
-for(i in unique(grp)){
-	text(ses[grp==i], mathach[grp==i], unique(schoolid)[i], col=i, cex=0.55)
-	lines(ses[grp==i], yhat[grp==i], col=i, lwd=2.5)
-}
-detach(hsb.small)
-```
+![](On-interactions_files/figure-html/plot.mod3-1.png)<!-- -->
 
-[[https://github.com/haziqjamil/iprior/blob/master/images/Rplot3.jpg]]
+which is definitely not a good fit for this dataset.
 
-Traditionally, one could also model this dataset using a random effects (random intercept and random slope) model. Let's compare the fitted values of the I-prior model against the random effects model.
-```r
-mod.re <- lmer(mathach ~ 1 + ses + (1 + ses | schoolid), data=hsb.small)
-yhat.re <- fitted(mod.re)
-plot(yhat.re, yhat, type="n", xlab="Random effects model predicted values", ylab="I-prior fitted values", main="Comparison between I-prior and random effects model predicted values")
-text(yhat.re, yhat, as.character(hsb.small$schoolid), col=grp, cex=0.55)
-abline(a=0, b=1)
-```
+## Using the FBM kernel
 
-[[https://github.com/haziqjamil/iprior/blob/master/images/Rplot4.jpg]]
+One of the advantages of using I-prior models over the "classical" mixed models is that we can easily swap the Canonical kernel for the Fractional Brownian Motion kernel, which in effect does one-dimensional smoothing over the set of points. This could provide better predictive abilities. The plot of the fitted regression curve for a "multilevel one-dimensional smoothing" model using I-priors is shown below.
 
-This plot indicates a good agreement between the two models, except perhaps at two particular schools: `schoolid=1433` and `schoolid=7688`, as evidenced by the skewed points at the top right of the plot. The root mean squared error (RMSE) for the I-prior model is slightly higher than that of the random effects model, 151.7 versus 151.5, respectively.
+![](On-interactions_files/figure-html/plot.mod4-1.png)<!-- -->
