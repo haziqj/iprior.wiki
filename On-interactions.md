@@ -77,7 +77,7 @@ summary(mod.iprior1)
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 2791
+## EM converged to within 1e-07 tolerance. No. of iterations: 4040
 ## Standard deviation of errors: 0.5243 with S.E.: 0.0292
 ## T2 statistic: 38.6 on ??? degrees of freedom.
 ## Log-likelihood value: -253.1099
@@ -85,23 +85,24 @@ summary(mod.iprior1)
 plot(mod.iprior1, plots = "fitted")
 ```
 
-![](On-interactions_files/figure-markdown_github/sum.mod1-1.png)
+<img src="On-interactions_files/figure-markdown_github/sum.mod1-1.png" style="display: block; margin: auto;" />
 
 We can also look at how the I-prior fitted values compare against the fitted values from a random effects model. The random effects model was fitted in R using the package `lme4`, although there exists other packages to perform multi-level modelling.
 
 ``` r
 attach(simdat)
+plotColours <- rainbow(length(unique(grp)))
 mod.re <- lme4::lmer(y ~ 1 + x + (1 + x | grp))
 yhat.re <- fitted(mod.re)
 plot(yhat.re, fitted(mod.iprior1), type = "n", 
      xlab = "Random effects model predicted values", 
      ylab = "I-prior fitted values", 
      main = "Comparison between I-prior and random effects model predicted values")
-text(yhat.re, fitted(mod.iprior1), grp, col = as.numeric(grp), cex = 0.8)
+text(yhat.re, fitted(mod.iprior1), grp, col = plotColours[as.numeric(grp)], cex = 0.8)
 abline(a = 0, b = 1)
 ```
 
-![](On-interactions_files/figure-markdown_github/mod.mixed1-1.png)
+<img src="On-interactions_files/figure-markdown_github/mod.mixed1-1.png" style="display: block; margin: auto;" />
 
 ``` r
 detach(simdat)
@@ -135,7 +136,7 @@ summary(mod.iprior2)
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 2631
+## EM converged to within 1e-07 tolerance. No. of iterations: 2150
 ## Standard deviation of errors: 0.526 with S.E.: 0.0276
 ## T2 statistic: 37.55 on ??? degrees of freedom.
 ## Log-likelihood value: -255.4543
@@ -153,7 +154,7 @@ mod.iprior3 <- iprior(y ~ x + grp, data = simdat)
 plot(mod.iprior3, plots = "fitted")
 ```
 
-![](On-interactions_files/figure-markdown_github/plot.mod3-1.png)
+<img src="On-interactions_files/figure-markdown_github/plot.mod3-1.png" style="display: block; margin: auto;" />
 
 which is definitely not a good fit for this dataset.
 
@@ -162,4 +163,4 @@ Using the FBM kernel
 
 One of the advantages of using I-prior models over the "classical" mixed models is that we can easily swap the Canonical kernel for the Fractional Brownian Motion kernel, which in effect does one-dimensional smoothing over the set of points. This could provide better predictive abilities. The plot of the fitted regression curve for a "multilevel one-dimensional smoothing" model using I-priors is shown below.
 
-![](On-interactions_files/figure-markdown_github/plot.mod4-1.png)
+<img src="On-interactions_files/figure-markdown_github/plot.mod4-1.png" style="display: block; margin: auto;" />

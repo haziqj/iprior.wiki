@@ -19,10 +19,10 @@ We can fit a multiple regression model on the dataset, regressing `stack.loss` a
 
 ``` r
 mod.iprior <- iprior(stack.loss ~ ., data = stackloss)
-## Iteration 0:    Log-likelihood = -74.199608 .......
-## Iteration 100:  Log-likelihood = -56.349002 ........
-## Iteration 200:  Log-likelihood = -56.347913 .
-## Iteration 217:  Log-likelihood = -56.347910 
+## Iteration 0:    Log-likelihood = -77.133964 .......
+## Iteration 100:  Log-likelihood = -56.353120 ........
+## Iteration 200:  Log-likelihood = -56.347928 ...
+## Iteration 244:  Log-likelihood = -56.347910 
 ## EM complete.
 ```
 
@@ -52,7 +52,7 @@ summary(mod.iprior)
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 217
+## EM converged to within 1e-07 tolerance. No. of iterations: 244
 ## Standard deviation of errors: 3.075 with S.E.: 0.5045
 ## T2 statistic: 1.842 on ??? degrees of freedom.
 ## Log-likelihood value: -56.34791
@@ -78,14 +78,14 @@ str(hsbsmall)
 ##  $ schoolid: Factor w/ 16 levels "1374","1433",..: 1 1 1 1 1 1 1 1 1 1 ...
 ```
 
-This dataset contains the variables `mathach`, a measure of mathematics achievement; `ses`, the socioeconomic status of the students based on parental education, occupation and income; and `schoolid`, the school identifier for the students. The original dataset contains 160 groups with varying number of observations per group (n=7185 in total). However, this smaller set contains only 16 randomly selected schools, such that the total sample size is n=661. This was mainly done for computational reasons to illustrate this example.
+This dataset contains the variables `mathach`, a measure of mathematics achievement; `ses`, the socioeconomic status of the students based on parental education, occupation and income; and `schoolid`, the school identifier for the students. The original dataset contains 160 groups with varying number of observations per group (`n = 7185` in total). However, this smaller set contains only 16 randomly selected schools, such that the total sample size is `n = 661`. This was mainly done for computational reasons to illustrate this example.
 
 We fit an I-prior model, with the aim of predicting `mathach` from `ses`, with the assumption that students' `ses` varied by `schoolid`. This achieved by adding an interaction term between the two variables.
 
 ``` r
 (mod.iprior <- iprior(mathach ~ ses + schoolid + ses:schoolid, data = hsbsmall))
-## Iteration 0:    Log-likelihood = -2237.1536 .....
-## Iteration 69:   Log-likelihood = -2137.7988 
+## Iteration 0:    Log-likelihood = -2192.1230 .....
+## Iteration 68:   Log-likelihood = -2137.7988 
 ## EM complete.
 ## 
 ## Call:
@@ -96,7 +96,7 @@ We fit an I-prior model, with the aim of predicting `mathach` from `ses`, with t
 ## 
 ## Parameter estimates:
 ## (Intercept)     lambda1     lambda2         psi 
-## 13.68325416  0.41778474  0.13231544  0.02804771
+## 13.68325416  0.41779193  0.13231516  0.02804771
 ```
 
 On a technical note, the vector space for functions over the set of nominal-type variables (such as `schoolid`) is called the *Pearson* RKHS.
