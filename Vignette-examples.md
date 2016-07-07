@@ -1,5 +1,5 @@
 
-Here are some basic examples of how to use the `iprior` package. These examples are an extract from the package's vignette.
+Here are some basic examples of how to use the `iprior` package. These examples are from the package's vignette.
 
 Example 1: Multiple linear regression
 -------------------------------------
@@ -19,10 +19,10 @@ We can fit a multiple regression model on the dataset, regressing `stack.loss` a
 
 ``` r
 mod.iprior <- iprior(stack.loss ~ ., data = stackloss)
-## Iteration 0:    Log-likelihood = -86.900835 .......
-## Iteration 100:  Log-likelihood = -56.352464 ........
-## Iteration 200:  Log-likelihood = -56.347929 ...
-## Iteration 245:  Log-likelihood = -56.347910 
+## Iteration 0:    Log-likelihood = -74.199608 .......
+## Iteration 100:  Log-likelihood = -56.349002 ........
+## Iteration 200:  Log-likelihood = -56.347913 .
+## Iteration 217:  Log-likelihood = -56.347910 
 ## EM complete.
 ```
 
@@ -42,19 +42,19 @@ summary(mod.iprior)
 ## 
 ## Residuals:
 ##    Min. 1st Qu.  Median 3rd Qu.    Max. 
-## -7.4240 -1.7040 -0.3861  1.8700  5.7690 
+## -7.4230 -1.7040 -0.3864  1.8700  5.7680 
 ## 
 ##                 Estimate    S.E.      z P[|Z>z|]    
-## (Intercept)      17.5238  0.6711 26.113   <2e-16 ***
-## lam1.Air.Flow     0.0408  0.0250  1.634    0.102    
-## lam2.Water.Temp   0.2226  0.1371  1.623    0.105    
-## lam3.Acid.Conc.  -0.0123  0.0104 -1.182    0.237    
+## (Intercept)      17.5238  0.6709 26.119   <2e-16 ***
+## lam1.Air.Flow     0.0407  0.0249  1.634    0.102    
+## lam2.Water.Temp   0.2223  0.1369  1.623    0.105    
+## lam3.Acid.Conc.  -0.0123  0.0104 -1.181    0.238    
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 245
-## Standard deviation of errors: 3.075 with S.E.: 0.5046
-## T2 statistic: 1.835 on ??? degrees of freedom.
+## EM converged to within 1e-07 tolerance. No. of iterations: 217
+## Standard deviation of errors: 3.075 with S.E.: 0.5045
+## T2 statistic: 1.842 on ??? degrees of freedom.
 ## Log-likelihood value: -56.34791
 ```
 
@@ -62,7 +62,7 @@ The object `mod.iprior` is of class `iprior` and contains a bunch of things of i
 
 To compare the I-prior model against a regular linear regression model, we could look at the fitted versus residual plot.
 
-![](Vignette-examples_files/figure-markdown_github/plot1-1.png)
+<img src="Vignette-examples_files/figure-markdown_github/plot1-1.png" style="display: block; margin: auto;" />
 
 Example 2: Multilevel modelling
 -------------------------------
@@ -84,8 +84,8 @@ We fit an I-prior model, with the aim of predicting `mathach` from `ses`, with t
 
 ``` r
 (mod.iprior <- iprior(mathach ~ ses + schoolid + ses:schoolid, data = hsbsmall))
-## Iteration 0:    Log-likelihood = -3011.2630 .....
-## Iteration 71:   Log-likelihood = -2137.7988 
+## Iteration 0:    Log-likelihood = -2237.1536 .....
+## Iteration 69:   Log-likelihood = -2137.7988 
 ## EM complete.
 ## 
 ## Call:
@@ -96,7 +96,7 @@ We fit an I-prior model, with the aim of predicting `mathach` from `ses`, with t
 ## 
 ## Parameter estimates:
 ## (Intercept)     lambda1     lambda2         psi 
-## 13.68325416  0.41778469  0.13231544  0.02804771
+## 13.68325416  0.41778474  0.13231544  0.02804771
 ```
 
 On a technical note, the vector space for functions over the set of nominal-type variables (such as `schoolid`) is called the *Pearson* RKHS.
@@ -107,7 +107,7 @@ A plot of fitted lines, one for each school, is produced using the `plot()` func
 plot(mod.iprior, plots = "fitted")
 ```
 
-![](Vignette-examples_files/figure-markdown_github/plot2-1.png)
+<img src="Vignette-examples_files/figure-markdown_github/plot2-1.png" style="display: block; margin: auto;" />
 
 Example 3: One-dimensional smoothing
 ------------------------------------
@@ -147,11 +147,11 @@ summary(mod.iprior)
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 499
+## EM converged to within 1e-07 tolerance. No. of iterations: 498
 ## Standard deviation of errors: 1.694 with S.E.: 0.1354
 ## T2 statistic: 16.05 on ??? degrees of freedom.
 ## Log-likelihood value: -222.8153
 plot(mod.iprior, plots = "fitted")
 ```
 
-![](Vignette-examples_files/figure-markdown_github/mod3-1.png)
+<img src="Vignette-examples_files/figure-markdown_github/mod3-1.png" style="display: block; margin: auto;" />

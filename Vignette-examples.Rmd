@@ -3,11 +3,11 @@ output: github_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, fig.align = "center")
 library(iprior)
 ```
 
-Here are some basic examples of how to use the `iprior` package. These examples are an extract from the package's vignette.
+Here are some basic examples of how to use the `iprior` package. These examples are from the package's vignette.
 
 ## Example 1: Multiple linear regression
 
