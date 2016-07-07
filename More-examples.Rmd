@@ -18,17 +18,30 @@ library(caret)
 
 ```{r dataset1}
 data(tutorial, package = "R2MLwiN")
-str(tutorial[,c("normexam", "school", "avslrt")])
+str(tutorial[, c("normexam", "school", "avslrt")])
 ```
 
-```{r iprior1}
+```{r iprior1.1}
 # Model 1: Pearson RKHS
-mod1 <- iprior(normexam ~ school, data = tutorial, control = list(silent = TRUE, maxit = 1))
-summary(mod1) 
-
+mod1 <- kernL(normexam ~ school, data = tutorial[1:500, ])
+mod1.fit <- iprior(mod1, control = list(silent = TRUE, maxit = 5, report = 1))
+mod1.optim <- optim(mod1.fit$coef[-1], deviance, object = mod1,
+                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
+mod1.fit <- iprior(mod1, control = list(lambda = mod1.optim$par[1],
+                                        psi    = mod1.optim$par[2],
+                                        silent = TRUE))
+summary(mod1.fit) 
+```
+```{r iprior1.2}
 # Model 2: ANOVA RKHS
-mod2 <- iprior(normexam ~ school * avslrt, data = tutorial, control = list(silent = TRUE, maxit = 1))
-summary(mod2) 
+mod2 <- kernL(normexam ~ school * avslrt, data = tutorial[1:500, ])
+mod2.fit <- iprior(mod2, control = list(silent = TRUE, maxit = 5, report = 1))
+mod2.optim <- optim(mod2.fit$coef[-1], deviance, object = mod2,
+                    method = "L-BFGS-B", lower = c(-Inf, -Inf, 1e-9))
+mod2.fit <- iprior(mod2, control = list(lambda = mod2.optim$par[1:2],
+                                        psi    = mod2.optim$par[3],
+                                        silent = TRUE))
+summary(mod2.fit) 
 ```
 
 Plots to compare the predicted values against standard multilevel models.
@@ -39,23 +52,23 @@ mod1a <- lmer(normexam ~ 1 + (1 | school), tutorial)
 summary(mod1a)
 
 # Varying slopes model
-mod2a <- lmer(normexam ~ 1 + avslrt + (1 + avslrt| school), tutorial)
+mod2a <- lmer(normexam ~ 1 + avslrt + (1 + avslrt | school), tutorial)
 summary(mod2a)
 
-plot(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), type="n", 
-     main="Varying intercept model", 
-     xlab="Standard multilevel model estimates", 
-     ylab="I-prior estimates")
+plot(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), type = "n", 
+     main = "Varying intercept model", 
+     xlab = "Standard multilevel model estimates", 
+     ylab = "I-prior estimates")
 text(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), levels(tutorial$school),
-     col=1:length(unique(fitted(mod1))))
+     col = 1:length(unique(fitted(mod1))))
 abline(0, 1)
 
-plot(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), type="n", 
-     main="Varying slopes model", 
-     xlab="Standard multilevel model estimates", 
-     ylab="I-prior estimates")
+plot(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), type = "n", 
+     main = "Varying slopes model", 
+     xlab = "Standard multilevel model estimates", 
+     ylab = "I-prior estimates")
 text(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), levels(tutorial$school),
-     col=1:length(unique(fitted(mod2))))
+     col = 1:length(unique(fitted(mod2))))
 abline(0, 1)
 ```
 
@@ -124,6 +137,8 @@ summary(mod5.fit)
 plot(mod5.fit, plots = "fitted")
 ```
 
+A table comparing the 5 I-prior models fitted.
+
 ```{r tabcompare2, echo = FALSE}
 tabmod <- cbind(
    # "Model"=paste0("mod", 1:5),
@@ -173,7 +188,7 @@ for (i in 1:10) {
 title("Fat content predictor profiles for 10 random samples")
 ```
 
-We will fit an I-prior curve on this dataset to predict fat content with three different kernels: 1) Canonical, 2) FBM (gamma = 0.5) and 3) FBM (gamma = 0.99). First differences of the wavelengths were taken and fitted. First differences are taken.
+We will fit an I-prior curve on this dataset to predict fat content. The six models are 1) Canonical (linear), 2) Canonical (quadratic), 3) Canonical (cubic), 4) FBM (Hurst = 0.5), 5) FBM (Hurst = 0.62), and 6) FBM (Hurst = 0.99). First differences of the wavelengths were taken and fitted. First differences are taken.
 
 ```{r firstdif}
 # Prepare data for iprior
@@ -258,6 +273,8 @@ mod6 <- iprior(y = fatTrain, absorpTrain,
                               psi      = mod6.optim$par[2]))
 summary(mod6)
 ```
+
+This table summarises the six models.
 
 ```{r tabcompare3, echo = FALSE}
 RMSE.Train1 <- mod1$sigma	#RMSE of training set
