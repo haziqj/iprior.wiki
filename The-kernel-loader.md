@@ -39,11 +39,9 @@ To fit this model, simply call the `iprior()` function.
 
 ``` r
 mod1.fit <- iprior(mod1)
-## Iteration 0:    Log-likelihood = -205.74932 .......
-## Iteration 100:  Log-likelihood = -56.675126 ........
-## Iteration 200:  Log-likelihood = -56.351297 .......
-## Iteration 300:  Log-likelihood = -56.347923 ...
-## Iteration 339:  Log-likelihood = -56.347910 
+## Iteration 0:    Log-likelihood = -111.91943 .......
+## Iteration 100:  Log-likelihood = -56.348071 .......
+## Iteration 182:  Log-likelihood = -56.347910 
 ## EM complete.
 (mod1.sum <- summary(mod1.fit))
 ## 
@@ -56,19 +54,19 @@ mod1.fit <- iprior(mod1)
 ## 
 ## Residuals:
 ##    Min. 1st Qu.  Median 3rd Qu.    Max. 
-## -7.4240 -1.7040 -0.3861  1.8700  5.7690 
+## -7.4230 -1.7040 -0.3864  1.8700  5.7680 
 ## 
 ##                 Estimate    S.E.      z P[|Z>z|]    
-## (Intercept)      17.5238  0.6711 26.113   <2e-16 ***
-## lam1.Air.Flow     0.0408  0.0250  1.634    0.102    
-## lam2.Water.Temp   0.2226  0.1371  1.623    0.105    
-## lam3.Acid.Conc.  -0.0123  0.0104 -1.182    0.237    
+## (Intercept)      17.5238  0.6709 26.119   <2e-16 ***
+## lam1.Air.Flow     0.0407  0.0249  1.634    0.102    
+## lam2.Water.Temp   0.2223  0.1369  1.623    0.105    
+## lam3.Acid.Conc.  -0.0123  0.0104 -1.181    0.238    
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 339
-## Standard deviation of errors: 3.075 with S.E.: 0.5046
-## T2 statistic: 1.835 on ??? degrees of freedom.
+## EM converged to within 1e-07 tolerance. No. of iterations: 182
+## Standard deviation of errors: 3.075 with S.E.: 0.5045
+## T2 statistic: 1.842 on ??? degrees of freedom.
 ## Log-likelihood value: -56.34791
 ```
 
@@ -85,14 +83,14 @@ Here we illustrate by minimised the deviance, which is equivalent to maximising 
 (res.optim <- optim(abs(rnorm(4)), fn = deviance, object = mod1, 
                     method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9)))
 ## $par
-## [1] -0.04080464 -0.22250274  0.01227539  0.10575689
+## [1]  0.04081030  0.22250668 -0.01227747  0.10575589
 ## 
 ## $value
 ## [1] 112.6958
 ## 
 ## $counts
 ## function gradient 
-##       62       62 
+##       64       64 
 ## 
 ## $convergence
 ## [1] 0
@@ -103,7 +101,7 @@ Here we illustrate by minimised the deviance, which is equivalent to maximising 
 # Compare with EM algorithm
 coef(mod1.fit)[-1]  
 ##     lambda1     lambda2     lambda3         psi 
-##  0.04082709  0.22261455 -0.01226929  0.10574303
+##  0.04073836  0.22225007 -0.01226054  0.10578916
 deviance(mod1.fit)
 ## [1] 112.6958
 ```
@@ -119,9 +117,9 @@ microbenchmark(
                 method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
 )
 ## Unit: milliseconds
-##   expr      min       lq     mean   median       uq      max neval cld
-##     EM 93.68764 165.1609 197.6957 186.6995 224.6051 316.2870   100   b
-##  optim 86.25637 133.9348 165.6239 157.4686 188.9623 264.6148   100  a
+##   expr       min       lq     mean   median       uq      max neval cld
+##     EM 108.23799 199.0932 233.1874 223.4914 261.4552 370.6602   100   b
+##  optim  80.11447 147.4948 183.3832 178.3223 218.3209 315.0009   100  a
 ```
 
 The observed Fisher information matrix for the parameters is the Hessian matrix evaluated at the ML estimates. This is done by calling `optimHess()`. The squar root of the diagonals of the negative inversed observed Fisher matrix gives the standard errors of the parameters.
@@ -129,7 +127,7 @@ The observed Fisher information matrix for the parameters is the Hessian matrix 
 ``` r
 Fish.matrix <- optimHess(par = res.optim$par, logLik, object = mod1)
 (se <- sqrt(diag(solve(-Fish.matrix))))
-## [1] 0.02441282 0.14496813 0.01867885 0.03396939
+## [1] 0.02442077 0.14497080 0.01868089 0.03396964
 ```
 
 The standard errors as obtained by the EM algorithm are
@@ -137,10 +135,71 @@ The standard errors as obtained by the EM algorithm are
 ``` r
 mod1.sum$coefficients[, 2][-1]
 ##   lam1.Air.Flow lam2.Water.Temp lam3.Acid.Conc. 
-##          0.0250          0.1371          0.0104
+##          0.0249          0.1369          0.0104
 mod1.sum$psi.and.se[2]
 ##            
-## 0.03470216
+## 0.03471597
 ```
 
 which are slightly different, but not too far off. This is likely due to the Hessian computed being an approximation, whereas with the EM, the standard errors are calculated using an exact formula.
+
+The `ipriorOptim()` function
+----------------------------
+
+The EM algorithm implemented in the `iprior` package is more suited to estimating an I-prior model compared to a direct maximisation of the (marginal) likelihood, in that a direct maximisation of the I-prior likelihood may sometimes result in ill-conditioned variance matrices due to the nature of the parameterisation of the I-prior model. However, the downside of the EM algorithm is that it can be very slow to converge for certain and large datasets.
+
+The `ipriorOptim()` function combines the EM algorithm with a direct maximisation of the likelihood. First, the EM algorithm is performed for a maximum of five iterations. This is mainly to get a fairly stable set of parameter values which are then passed to `optim()` to minimise the negative log-likelihood. The method used for optim is `"L-BFGS-B"`, as the `psi` parameter of the I-prior model needs to be contrained to be greater than zero.
+
+The `ipriorOptim()` function is used in conjunction with the kernel loader.
+
+``` r
+data(hsbsmall)
+mod <- kernL(mathach ~ ses * schoolid, hsbsmall)
+mod.fit <- ipriorOptim(mod)
+## Iteration 0:    Log-likelihood = -12261.048 
+## Iteration 1:    Log-likelihood = -3348.2905 ........
+## Iteration 2:    Log-likelihood = -2380.0985 .......
+## Iteration 3:    Log-likelihood = -2198.8822 .......
+## Iteration 4:    Log-likelihood = -2156.0595 ........
+## Iteration 5:    Log-likelihood = -2144.6129 ........
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## final  value 2137.812398 
+## converged
+## 
+## Preparing iprior output... DONE.
+```
+
+The output is an `ipriorMod` object which is indifferentiable from calling `iprior()`. That is, all the methods available for `iprior()` is also available for the `ipriorOptim()` function.
+
+``` r
+summary(mod.fit)
+## 
+## Call:
+## iprior(formula = mathach ~ ses * schoolid, data = hsbsmall)
+## 
+## RKHS used:
+## Pearson (schoolid) 
+## Canonical (ses) 
+## with multiple scale parameters.
+## 
+## Residuals:
+##    Min. 1st Qu.  Median 3rd Qu.    Max. 
+## -17.270  -4.175   0.271   4.479  15.600 
+## 
+##               Estimate    S.E.      z P[|Z>z|]    
+## (Intercept)    13.6833  0.2372 57.675   <2e-16 ***
+## lam1.ses        0.3962  0.1396  2.837    0.005 ** 
+## lam2.schoolid   0.1340  0.0267  5.015   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## EM failed to converge. No. of iterations: 1
+## Standard deviation of errors: 5.97 with S.E.: 0.1667
+## T2 statistic: 16.92 on ??? degrees of freedom.
+## Log-likelihood value: -2137.809
+```
+
+For most models, just running the EM algorithm should be sufficient. However, the kernel loader feature provides a flexible alternative to fitting the model, and the `ipriorOptim()` a convenient wrapper for `iprior()` and `optim()`.

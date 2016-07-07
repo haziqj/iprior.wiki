@@ -93,7 +93,8 @@ iprior(y ~ x1 + x2 + x3, model = list(kernel = c("FBM", "Canonical")))  # not ex
 
 Suppose an I-prior model was fit into the R object `mod`. A summary of the model fit can be obtained by calling `summary(mod)`. Other useful functions are:
 
-* `coef(mod)` Gets the coefficients of the I-prior model. Individual parameters can be obtained too: `mod$alpha`, `mod$lambda`, `mod$psi`, and `mod$sigma` (which is `1 / sqrt(mod$psi)`).
+* `coef(mod)` Gets the coefficients of the I-prior model. Individual parameters can be obtained too: `mod$alpha`, `mod$lambda`, and `mod$psi`.
+* `sigma(mod)` Gets the residual standard deviation `sigma` (which is `1 / sqrt(mod$psi)`).
 * `fitted(mod)` Gets the predicted `y` values, i.e. the posterior estimates of the I-prior model for the responses.
 * `resid(mod)` Gets the residuals of the I-prior model.
 * `predict(mod, newdata)` Obtain predicted values at `newdata`. Note that `newdata` has to be a similarly structured dataframe as the dataframe used to fit the I-prior model, if using formula. Otherwise, this is a list if using non-formula.

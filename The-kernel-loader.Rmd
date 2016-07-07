@@ -77,3 +77,25 @@ mod1.sum$psi.and.se[2]
 ```
 
 which are slightly different, but not too far off. This is likely due to the Hessian computed being an approximation, whereas with the EM, the standard errors are calculated using an exact formula.
+
+## The `ipriorOptim()` function
+
+The EM algorithm implemented in the `iprior` package is more suited to estimating an I-prior model compared to a direct maximisation of the (marginal) likelihood, in that a direct maximisation of the I-prior likelihood may sometimes result in ill-conditioned variance matrices due to the nature of the parameterisation of the I-prior model. However, the downside of the EM algorithm is that it can be very slow to converge for certain and large datasets. 
+
+The `ipriorOptim()` function combines the EM algorithm with a direct maximisation of the likelihood. First, the EM algorithm is performed for a maximum of five iterations. This is mainly to get a fairly stable set of parameter values which are then passed to `optim()` to minimise the negative log-likelihood. The method used for optim is `"L-BFGS-B"`, as the `psi` parameter of the I-prior model needs to be contrained to be greater than zero.
+
+The `ipriorOptim()` function is used in conjunction with the kernel loader.
+
+```{r ipriorOptim}
+data(hsbsmall)
+mod <- kernL(mathach ~ ses * schoolid, hsbsmall)
+mod.fit <- ipriorOptim(mod)
+```
+
+The output is an `ipriorMod` object which is indifferentiable from calling `iprior()`. That is, all the methods available for `iprior()` is also available for the `ipriorOptim()` function.
+
+```{r sumipriorOptim}
+summary(mod.fit)
+```
+
+For most models, just running the EM algorithm should be sufficient. However, the kernel loader feature provides a flexible alternative to fitting the model, and the `ipriorOptim()` a convenient wrapper for `iprior()` and `optim()`.
