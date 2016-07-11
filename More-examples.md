@@ -406,7 +406,7 @@ summary(mod3)
 ```
 
 ``` r
-# Model 4: FBM RKHS (Hurst = 0.5) 1.8467 265.2988
+# Model 4: FBM RKHS (Hurst = 0.5) 
 mod4 <- kernL(y = fatTrain, absorpTrain, model = list(kernel = "FBM"))
 mod4 <- ipriorOptim(mod4, control = list(silent = TRUE))
 summary(mod4)
