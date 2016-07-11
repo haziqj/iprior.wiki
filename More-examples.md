@@ -407,8 +407,7 @@ summary(mod3)
 
 ``` r
 # Model 4: FBM RKHS (Hurst = 0.5) 1.8467 265.2988
-mod4 <- iprior(y = fatTrain, absorpTrain, model = list(kernel = "FBM"), 
-               control = list(progress = "none", maxit = 1000))
+mod4 <- kernL(y = fatTrain, absorpTrain, model = list(kernel = "FBM"))
 mod4 <- ipriorOptim(mod4, control = list(silent = TRUE))
 summary(mod4)
 ## 
@@ -437,9 +436,8 @@ summary(mod4)
 
 ``` r
 # Model 5: FBM RKHS (Hurst = 0.62)
-mod5 <- iprior(y = fatTrain, absorpTrain, 
-               model = list(kernel = "FBM", Hurst = 0.62), 
-               control = list(progress = "none", maxit = 1000))
+mod5 <- kernL(y = fatTrain, absorpTrain, 
+              model = list(kernel = "FBM", Hurst = 0.62))
 mod5 <- ipriorOptim(mod5, control = list(silent = TRUE))
 summary(mod5)
 ## 
@@ -469,8 +467,8 @@ summary(mod5)
 
 ``` r
 ## Model 6: FBM RKHS (Hurst = 0.99)
-mod6 <- iprior(y = fatTrain, absorpTrain, 
-               model = list(kernel = "FBM", Hurst = 0.99))
+mod6 <- kernL(y = fatTrain, absorpTrain, 
+              model = list(kernel = "FBM", Hurst = 0.99))
 mod6 <- ipriorOptim(mod6, control = list(silent = TRUE)
 summary(mod6)
 ## 
