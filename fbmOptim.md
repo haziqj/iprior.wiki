@@ -7,25 +7,26 @@ mod <- kernL(y = fatTrain, absorpTrain, model = list(kernel = "FBM"))
 ## Hurst =  0.381966 
 ## Hurst =  0.618034 
 ## Hurst =  0.236068 
-## Hurst =  0.4200966 
-## Hurst =  0.4957019 
-## Hurst =  0.5514668 
-## Hurst =  0.5200985 
-## Hurst =  0.4668232 
-## Hurst =  0.4846713 
-## Hurst =  0.5050206 
-## Hurst =  0.4914886 
-## Hurst =  0.4992613 
-## Hurst =  0.4940926 
-## Hurst =  0.4930979 
-## Hurst =  0.4924832 
-## Hurst =  0.4934779 
-## Hurst =  0.4928631 
-## Hurst =  0.4932431 
-## Hurst =  0.4930083 
-## Hurst =  0.4931534 
-## Hurst =  0.4930572 
-## Hurst =  0.4930979 
+## Hurst =  0.421476 
+## Hurst =  0.4929078 
+## Hurst =  0.5407017 
+## Hurst =  0.57024 
+## Hurst =  0.5224461 
+## Hurst =  0.5519843 
+## Hurst =  0.5371891 
+## Hurst =  0.5407424 
+## Hurst =  0.5450365 
+## Hurst =  0.5423826 
+## Hurst =  0.541581 
+## Hurst =  0.5433963 
+## Hurst =  0.5440228 
+## Hurst =  0.5430091 
+## Hurst =  0.5436356 
+## Hurst =  0.5432484 
+## Hurst =  0.5434877 
+## Hurst =  0.5433398 
+## Hurst =  0.543437 
+## Hurst =  0.5433963 
 ## Optimum Hurst coefficient found.
 ## 
 ## Preparing iprior output... DONE.
@@ -33,15 +34,15 @@ mod <- kernL(y = fatTrain, absorpTrain, model = list(kernel = "FBM"))
 ## Call:
 ## iprior(y = y, x, model = mod)
 ## 
-## RKHS used: Fractional Brownian Motion with Hurst coef. 0.4931, with a single scale parameter.
+## RKHS used: Fractional Brownian Motion with Hurst coef. 0.5434, with a single scale parameter.
 ## 
 ## 
 ## Parameter estimates:
 ##  (Intercept)       lambda          psi 
-## 1.729312e+01 4.617036e-02 3.378684e+05
+## 1.729312e+01 7.065825e-02 6.139198e+05 
 ```
 
-The optimum value for the Hurst coefficient is 0.4931. The value of the Hurst coefficient for each stage of the search is reported. To silence the reporting, use the option `silent = TRUE`.
+The optimum value for the Hurst coefficient is 0.5434. The value of the Hurst coefficient for each stage of the search is reported. To silence the reporting, use the option `silent = TRUE`.
 
 Now the question is whether or not the profiled deviance is unimodal in `gamma`? If it is not, then perhaps the golden section search should be replaced with something like a non-linear optimiser. Although we have not looked at it analytically, we could do a rough plot of the deviance value given some gamma values. This is plotted below for the Tecator data set.
 
