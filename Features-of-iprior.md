@@ -27,46 +27,46 @@ The above are all equivalent calls to fit the same model. Several model options 
 </colgroup>
 <thead>
 <tr class="header">
-<th align="left">Model</th>
-<th align="left">Formula syntax</th>
-<th align="left">Options</th>
+<th>Model</th>
+<th>Formula syntax</th>
+<th>Options</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left"><p><code>y = lam1*H1 + lam2*H2 + lam3*H3 + eps</code></p></td>
-<td align="left"><p><code>y ~ x1 + x2 + x3</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam1*H1 + lam2*H2 + lam3*H3 + eps</code></p></td>
+<td><p><code>y ~ x1 + x2 + x3</code></p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="even">
-<td align="left"><p><code>y = lam(H1 + H2 + H3) + eps</code></p></td>
-<td align="left"><p><code>y ~ x1 + x2 + x3</code></p></td>
-<td align="left"><p><code>model = list(one.lam = TRUE)</code></p></td>
+<td><p><code>y = lam(H1 + H2 + H3) + eps</code></p></td>
+<td><p><code>y ~ x1 + x2 + x3</code></p></td>
+<td><p><code>model = list(one.lam = TRUE)</code></p></td>
 </tr>
 <tr class="odd">
-<td align="left"><p><code>y = lam1*H1 + lam2*H2 + lam1*lam2*H1*H2</code></p></td>
-<td align="left"><p><code>y ~ x1 + x2 + x1:x2</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam1*H1 + lam2*H2 + lam1*lam2*H1*H2</code></p></td>
+<td><p><code>y ~ x1 + x2 + x1:x2</code></p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="even">
-<td align="left"><p><code>y = lam1*H1 + lam2*H2 + lam3*H12</code></p></td>
-<td align="left"><p><code>y ~ x1 + x2 + x1:x2</code></p></td>
-<td align="left"><p><code>model = list(parsm = FALSE)</code></p></td>
+<td><p><code>y = lam1*H1 + lam2*H2 + lam3*H12</code></p></td>
+<td><p><code>y ~ x1 + x2 + x1:x2</code></p></td>
+<td><p><code>model = list(parsm = FALSE)</code></p></td>
 </tr>
 <tr class="odd">
-<td align="left"><p><code>y = lam1*H1 + lam1^2 * H1^2 + lam2*H2 + eps</code></p></td>
-<td align="left"><p><code>y ~ x1 + I(x1^2) + x2</code></p></td>
-<td align="left"><p><code>model = list(order = c(&quot;1&quot;, &quot;1^2&quot;, &quot;2&quot;)</code></p></td>
+<td><p><code>y = lam1*H1 + lam1^2 * H1^2 + lam2*H2 + eps</code></p></td>
+<td><p><code>y ~ x1 + I(x1^2) + x2</code></p></td>
+<td><p><code>model = list(order = c(&quot;1&quot;, &quot;1^2&quot;, &quot;2&quot;)</code></p></td>
 </tr>
 <tr class="even">
-<td align="left"><p><code>y = lam1*H1 + lam2 * H1^2 + lam3*H2 + eps</code></p></td>
-<td align="left"><p><code>y ~ x1 + I(x1^2) + x2</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam1*H1 + lam2 * H1^2 + lam3*H2 + eps</code></p></td>
+<td><p><code>y ~ x1 + I(x1^2) + x2</code></p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="odd">
-<td align="left"><p><code>y = lam1(H1 + H2) + lam2*H3 + eps</code></p></td>
-<td align="left"><p><em>unable to fit using formula</em></p></td>
-<td align="left"><p>N/A</p></td>
+<td><p><code>y = lam1(H1 + H2) + lam2*H3 + eps</code></p></td>
+<td><p><em>unable to fit using formula</em></p></td>
+<td><p>N/A</p></td>
 </tr>
 </tbody>
 </table>
@@ -81,46 +81,46 @@ The above are all equivalent calls to fit the same model. Several model options 
 </colgroup>
 <thead>
 <tr class="header">
-<th align="left">Model</th>
-<th align="left">Non-formula syntax</th>
-<th align="left">Options</th>
+<th>Model</th>
+<th>Non-formula syntax</th>
+<th>Options</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left"><p><code>y = lam1*H1 + lam2*H2 + lam3*H3 + eps</code></p></td>
-<td align="left"><p><code>y, x[, 1], x[, 2], x[, 3]</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam1*H1 + lam2*H2 + lam3*H3 + eps</code></p></td>
+<td><p><code>y, x[, 1], x[, 2], x[, 3]</code></p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="even">
-<td align="left"><p><code>y = lam(H1 + H2 + H3) + eps</code></p></td>
-<td align="left"><p><code>y, x</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam(H1 + H2 + H3) + eps</code></p></td>
+<td><p><code>y, x</code></p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="odd">
-<td align="left"><p><code>y = lam1*H1 + lam2*H2 + lam1*lam2*H1*H2</code></p></td>
-<td align="left"><p><code>y, x[, 1], x[, 2]</code></p></td>
-<td align="left"><p><code>model = list(interactions = c(&quot;1:2&quot;)</code></p></td>
+<td><p><code>y = lam1*H1 + lam2*H2 + lam1*lam2*H1*H2</code></p></td>
+<td><p><code>y, x[, 1], x[, 2]</code></p></td>
+<td><p><code>model = list(interactions = c(&quot;1:2&quot;)</code></p></td>
 </tr>
 <tr class="even">
-<td align="left"><p><code>y = lam1*H1 + lam2*H2 + lam3*H12</code></p></td>
-<td align="left"><p><code>y, x[, 1], x[, 2]</code></p></td>
-<td align="left"><p><code>model = list(interactions = c(&quot;1:2&quot;), parsm = FALSE)</code></p></td>
+<td><p><code>y = lam1*H1 + lam2*H2 + lam3*H12</code></p></td>
+<td><p><code>y, x[, 1], x[, 2]</code></p></td>
+<td><p><code>model = list(interactions = c(&quot;1:2&quot;), parsm = FALSE)</code></p></td>
 </tr>
 <tr class="odd">
-<td align="left"><p><code>y = lam1*H1 + lam1^2 * H1^2 + lam2*H2 + eps</code></p></td>
-<td align="left"><p><code>y, x[, 1], x[, 1]^2, x[, 2]</code></p></td>
-<td align="left"><p><code>model = list(order = c(&quot;1&quot;, &quot;1^2&quot;, &quot;2&quot;)</code></p></td>
+<td><p><code>y = lam1*H1 + lam1^2 * H1^2 + lam2*H2 + eps</code></p></td>
+<td><p><code>y, x[, 1], x[, 1]^2, x[, 2]</code></p></td>
+<td><p><code>model = list(order = c(&quot;1&quot;, &quot;1^2&quot;, &quot;2&quot;)</code></p></td>
 </tr>
 <tr class="even">
-<td align="left"><p><code>y = lam1*H1 + lam2 * H1^2 + lam3*H2 + eps</code></p></td>
-<td align="left"><p><code>y, x[, 1], x[, 1]^2, x[, 2]</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam1*H1 + lam2 * H1^2 + lam3*H2 + eps</code></p></td>
+<td><p><code>y, x[, 1], x[, 1]^2, x[, 2]</code></p></td>
+<td><p>None</p></td>
 </tr>
 <tr class="odd">
-<td align="left"><p><code>y = lam1(H1 + H2) + lam2*H3 + eps</code></p></td>
-<td align="left"><p><code>y, x[, c(1, 2)], x[, 2]</code></p></td>
-<td align="left"><p>None</p></td>
+<td><p><code>y = lam1(H1 + H2) + lam2*H3 + eps</code></p></td>
+<td><p><code>y, x[, c(1, 2)], x[, 2]</code></p></td>
+<td><p>None</p></td>
 </tr>
 </tbody>
 </table>
@@ -156,8 +156,8 @@ General-purpose functions built in
 
 Suppose an I-prior model was fit into the R object `mod`. A summary of the model fit can be obtained by calling `summary(mod)`. Other useful functions are:
 
--   `coef(mod)` Gets the coefficients of the I-prior model. Individual parameters can be obtained too: `mod$alpha`, `mod$lambda`, and `mod$psi`.
--   `sigma(mod)` Gets the residual standard deviation `sigma` (which is `1 / sqrt(mod$psi)`).
+-   `coef(mod)` Gets the coefficients of the I-prior model. Individual parameters can be obtained too: `mod$alpha`, `mod$lambda`, `mod$psi`, and `mod$sigma` (which is `1 / sqrt(mod$psi)`).
+-   `sigma(mod)` An alternative way of obtaining `mod$sigma`.
 -   `fitted(mod)` Gets the predicted `y` values, i.e. the posterior estimates of the I-prior model for the responses.
 -   `resid(mod)` Gets the residuals of the I-prior model.
 -   `predict(mod, newdata)` Obtain predicted values at `newdata`. Note that `newdata` has to be a similarly structured dataframe as the dataframe used to fit the I-prior model, if using formula. Otherwise, this is a list if using non-formula.
