@@ -3,7 +3,7 @@ output: github_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, fig.align = "center")
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
 library(devtools)
 library(iprior)
 library(R2MLwiN)
@@ -23,24 +23,14 @@ str(tutorial[, c("normexam", "school", "avslrt")])
 
 ```{r iprior1.1}
 # Model 1: Pearson RKHS
-mod1 <- kernL(normexam ~ school, data = tutorial[1:500, ])
-mod1.fit <- iprior(mod1, control = list(silent = TRUE, maxit = 5, report = 1))
-mod1.optim <- optim(mod1.fit$coef[-1], deviance, object = mod1,
-                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
-mod1.fit <- iprior(mod1, control = list(lambda = mod1.optim$par[1],
-                                        psi    = mod1.optim$par[2],
-                                        silent = TRUE))
+mod1 <- kernL(normexam ~ school, data = tutorial)
+mod1.fit <- iprior(mod1, control = list(silent = TRUE))
 summary(mod1.fit) 
 ```
 ```{r iprior1.2}
 # Model 2: ANOVA RKHS
-mod2 <- kernL(normexam ~ school * avslrt, data = tutorial[1:500, ])
-mod2.fit <- iprior(mod2, control = list(silent = TRUE, maxit = 5, report = 1))
-mod2.optim <- optim(mod2.fit$coef[-1], deviance, object = mod2,
-                    method = "L-BFGS-B", lower = c(-Inf, -Inf, 1e-9))
-mod2.fit <- iprior(mod2, control = list(lambda = mod2.optim$par[1:2],
-                                        psi    = mod2.optim$par[3],
-                                        silent = TRUE))
+mod2 <- kernL(normexam ~ school * avslrt, data = tutorial)
+mod2.fit <- iprior(mod2, control = list(progress = "full", maxit = 10))
 summary(mod2.fit) 
 ```
 
@@ -49,26 +39,24 @@ Plots to compare the predicted values against standard multilevel models.
 ```{r plot1, echo = FALSE}
 # Varying intercept model
 mod1a <- lmer(normexam ~ 1 + (1 | school), tutorial)
-summary(mod1a)
 
 # Varying slopes model
 mod2a <- lmer(normexam ~ 1 + avslrt + (1 + avslrt | school), tutorial)
-summary(mod2a)
 
-plot(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), type = "n", 
+plot(x = unique(fitted(mod1a)), y = unique(fitted(mod1.fit)), type = "n", 
      main = "Varying intercept model", 
      xlab = "Standard multilevel model estimates", 
      ylab = "I-prior estimates")
-text(x = unique(fitted(mod1a)), y = unique(fitted(mod1)), levels(tutorial$school),
-     col = 1:length(unique(fitted(mod1))))
+text(x = unique(fitted(mod1a)), y = unique(fitted(mod1.fit)),
+     levels(tutorial$school), col = ipriorColPal())
 abline(0, 1)
 
-plot(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), type = "n", 
+plot(x = unique(fitted(mod2a)), y = unique(fitted(mod2.fit)), type = "n", 
      main = "Varying slopes model", 
      xlab = "Standard multilevel model estimates", 
      ylab = "I-prior estimates")
-text(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), levels(tutorial$school),
-     col = 1:length(unique(fitted(mod2))))
+text(x = unique(fitted(mod2a)), y = unique(fitted(mod2)), 
+     levels(tutorial$school), col = ipriorColPal())
 abline(0, 1)
 ```
 
@@ -84,24 +72,25 @@ str(cattle)
 
 ```{r iprior2.1}
 # Model 1: weight ~ f(time)
-mod1.fit <- iprior(weight ~ day, data = cattle, model = list(kernel = "FBM"),
-                   control = list(silent = TRUE))
+mod1 <- kernL(weight ~ day, data = cattle, 
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod1.fit <- ipriorOptim(mod1)
 summary(mod1.fit) 
 plot(mod1.fit, plots = "fitted")
 ```
 ```{r iprior2.2}
-# Model 2: weight ~ f(time) + f(cow index) + f(time dependent cow index)
-mod2.fit <- iprior(weight ~ day + id + id:day, data = cattle, 
-                   model = list(kernel = "FBM"),
-                   control = list(silent = TRUE))
+# Model 2: weight ~ f(time) + f(treatment) + f(time dependent treatment)
+mod2 <- kernL(weight ~ day + group + group:day, data = cattle, 
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod2.fit <- ipriorOptim(mod2)
 summary(mod2.fit) 
 plot(mod2.fit, plots = "fitted")
 ```
 ```{r iprior2.3}
-## Model 3: weight ~ f(time) + f(treatment) + f(time dependent treatment)
-mod3.fit <- iprior(weight ~ day + group + group:day, data = cattle, 
-                   model = list(kernel = "FBM"),
-                   control = list(silent = TRUE))
+# Model 3: weight ~ f(time) + f(cow index) + f(time dependent cow index)
+mod3 <- kernL(weight ~ day + id + id:day, data = cattle, 
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod3.fit <- ipriorOptim(mod3)
 summary(mod3.fit) 
 plot(mod3.fit, plots = "fitted")
 ```
@@ -110,29 +99,17 @@ plot(mod3.fit, plots = "fitted")
 #                   + f(time dependent cow index) 
 #                   + f(time dependent treatment)
 mod4 <- kernL(weight ~ day + id + group + id:day + group:day, data = cattle,
-              model = list(kernel = "FBM"))
-mod4.fit <- iprior(mod4, control = list(silent = TRUE, maxit = 100))
-mod4.optim <- optim(mod4.fit$coef[-1], deviance, object = mod4,
-                    method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
-mod4.fit <- iprior(mod4, control = list(lambda = mod4.optim$par[-4],
-                                        psi    = mod4.optim$par[4],
-                                        silent = F))
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod4.fit <- ipriorOptim(mod4)
 summary(mod4.fit) 
 plot(mod4.fit, plots = "fitted")
 ```
 ```{r iprior2.5}
-# Model 5: weight ~ f(time) + f(cow index) +  f(treatment) 
-#                   + f(time dependent cow index) 
-#                   + f(time dependent treatment)
-#                   + f(time dependent and treatment dependent cow index)
-mod5 <- kernL(weight ~ (day + id + group)^2, data = cattle,
-              model = list(kernel = "FBM"))
-mod5.fit <- iprior(mod5, control = list(silent = TRUE, maxit = 100))
-mod5.optim <- optim(mod5.fit$coef[-1], deviance, object = mod5,
-                    method = "L-BFGS-B", lower = c(-Inf, -Inf, -Inf, 1e-9))
-mod5.fit <- iprior(mod5, control = list(lambda = mod5.optim$par[-4],
-                                        psi    = mod5.optim$par[4],
-                                        silent = TRUE))
+# Model 5: weight ~ f(time:cow:treatment)
+mod5 <- kernL(weight ~ day + id + group + id:day + group:day + id:group:day, 
+              data = cattle,
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod5.fit <- ipriorOptim(mod5)
 summary(mod5.fit) 
 plot(mod5.fit, plots = "fitted")
 ```
@@ -150,9 +127,9 @@ tabmod <- cbind(
                                  mod5.fit$psi)),
    "No. of lambda"  = c(1, 2, 2, 3, 3)
 )
-row.names(tabmod) <- c("mod1 (time)", "mod2 (time & cow)", 
-                       "mod3 (time & treat)", "mod4 (time, cow & treat)", 
-                       "mod5 (time & cow:treat)")
+row.names(tabmod) <- c("mod1 (time)", "mod2 (time, treat)", 
+                       "mod3 (time, cow)", "mod4 (time:treat, time:cow)", 
+                       "mod5 (time:cow:treat)")
 as.data.frame(tabmod)
 ```
 
@@ -193,21 +170,9 @@ We will fit an I-prior curve on this dataset to predict fat content. The six mod
 ```{r firstdif}
 # Prepare data for iprior
 # n = 215, use first 160 for training
-absorp2 <- absorp ^ 2  # squared terms
-absorp3 <- absorp ^ 3  # cubic terms
 absorpTrain <- -t(diff(t(absorp)))	# this takes first differences using diff()
 absorpTest <- absorpTrain[161:215,]
 absorpTrain <- absorpTrain[1:160,]
-
-# Quadratic terms
-absorpTrain2 <- -t(diff(t(absorp2)))
-absorpTest2 <- absorpTrain2[161:215,]
-absorpTrain2 <- absorpTrain2[1:160,]
-
-# Cubic terms
-absorpTrain3 <- -t(diff(t(absorp3)))
-absorpTest3 <- absorpTrain3[161:215,]
-absorpTrain3 <- absorpTrain3[1:160,]
 
 # Responses
 fatTrain <- endpoints$fat[1:160]
@@ -216,61 +181,42 @@ fatTest <- endpoints$fat[161:215]
 
 ```{r iprior3.1}
 # Model 1: Canonical RKHS (linear)
-mod1 <- iprior(y = fatTrain, absorpTrain, control = list(progress = "none"))
+mod1 <- kernL(y = fatTrain, absorpTrain)
+mod1 <- ipriorOptim(mod1)
 summary(mod1)
 ```
 ```{r iprior3.2}
 # Model 2: Canonical RKHS (quadratic)
-mod2 <- iprior(y = fatTrain, absorpTrain, absorpTrain2, 
-               model = list(order = c("1", "1^2")),
-               control = list(progress = "none"))
+mod2 <- kernL(y = fatTrain, absorpTrain, absorpTrain ^ 2, 
+               model = list(order = c("1", "1^2")))
+mod2 <- ipriorOptim(mod2)
 summary(mod2)
 ```
 ```{r iprior3.3}
 # Model 3: Canonical RKHS (cubic) 
-mod3 <- iprior(y = fatTrain, absorpTrain, absorpTrain2, absorpTrain3,
-               model = list(order = c("1", "1^2", "1^3")),
-               control = list(progress = "none"))
+mod3 <- kernL(y = fatTrain, absorpTrain, absorpTrain ^ 2, absorpTrain ^ 3,
+               model = list(order = c("1", "1^2", "1^3")))
+mod3 <- ipriorOptim(mod3)
 summary(mod3)
 ```
 ```{r iprior3.4, warning = FALSE}
 # Model 4: FBM RKHS (Hurst = 0.5) 1.8467 265.2988
-mod4 <- iprior(y = fatTrain, absorpTrain, model = list(kernel = "FBM"), 
-               control = list(progress = "none", maxit = 1000))
-mod4.optim <- optim(c(mod4$lambda, mod4$psi), fn = deviance, object = mod4, 
-                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
-mod4 <- iprior(y = fatTrain, absorpTrain, model = list(kernel = "FBM"), 
-               control = list(progress = "none", 
-                              lambda   = mod4.optim$par[1], 
-                              psi      = mod4.optim$par[2]))
+mod4 <- kernL(y = fatTrain, absorpTrain, model = list(kernel = "FBM"))
+mod4 <- ipriorOptim(mod4)
 summary(mod4)
 ```
 ```{r iprior3.5, warning = FALSE}
 # Model 5: FBM RKHS (Hurst = 0.62)
-mod5 <- iprior(y = fatTrain, absorpTrain, 
-               model = list(kernel = "FBM", Hurst = 0.62), 
-               control = list(progress = "none", maxit = 1000))
-mod5.optim <- optim(c(mod5$lambda, mod5$psi), fn = deviance, object = mod5, 
-                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
-mod5 <- iprior(y = fatTrain, absorpTrain, 
-               model = list(kernel = "FBM", Hurst = 0.62), 
-               control = list(progress = "none",
-                              lambda   = mod5.optim$par[1], 
-                              psi      = mod5.optim$par[2]))
+mod5 <- kernL(y = fatTrain, absorpTrain, 
+               model = list(kernel = "FBM", Hurst = 0.62))
+mod5 <- ipriorOptim(mod5, control = list(silent = TRUE))
 summary(mod5)
 ```
 ```{r iprior3.6, warning = FALSE}
 ## Model 6: FBM RKHS (Hurst = 0.99)
-mod6 <- iprior(y = fatTrain, absorpTrain, 
-               model = list(kernel = "FBM", Hurst = 0.99), 
-               control = list(progress = "none", maxit = 1000))
-mod6.optim <- optim(c(mod6$lambda, mod5$psi), fn = deviance, object = mod6, 
-                    method = "L-BFGS-B", lower = c(-Inf, 1e-9))
-mod6 <- iprior(y = fatTrain, absorpTrain, 
-               model = list(kernel = "FBM", Hurst = 0.99), 
-               control = list(progress = "none",
-                              lambda   = mod6.optim$par[1], 
-                              psi      = mod6.optim$par[2]))
+mod6 <- kernL(y = fatTrain, absorpTrain, 
+               model = list(kernel = "FBM", Hurst = 0.99))
+mod6 <- ipriorOptim(mod6)
 summary(mod6)
 ```
 
@@ -282,11 +228,11 @@ fatTestPredicted1 <- predict(mod1, list(absorpTest))
 RMSE.Test1 <- sqrt(mean((fatTestPredicted1 - fatTest) ^ 2)) #RMSE of test set
 
 RMSE.Train2 <- mod2$sigma	#RMSE of training set
-fatTestPredicted2 <- predict(mod2, list(absorpTest, absorpTest2))
+fatTestPredicted2 <- predict(mod2, list(absorpTest, absorpTest ^ 2))
 RMSE.Test2 <- sqrt(mean((fatTestPredicted2 - fatTest) ^ 2)) #RMSE of test set
 
 RMSE.Train3 <- mod3$sigma	#RMSE of training set
-fatTestPredicted3 <- predict(mod3, list(absorpTest, absorpTest2, absorpTest3))
+fatTestPredicted3 <- predict(mod3, list(absorpTest, absorpTest ^ 2, absorpTest ^ 3))
 RMSE.Test3 <- sqrt(mean((fatTestPredicted3 - fatTest) ^ 2)) #RMSE of test set
 
 RMSE.Train4 <- mod4$sigma	#RMSE of training set

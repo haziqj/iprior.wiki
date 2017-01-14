@@ -16,7 +16,7 @@ str(tutorial[, c("normexam", "school", "avslrt")])
 ``` r
 # Model 1: Pearson RKHS
 mod1 <- kernL(normexam ~ school, data = tutorial)
-mod1.fit <- iprior(mod1, control = list(silent = TRUE, maxit = 10, report = 1))
+mod1.fit <- iprior(mod1, control = list(silent = TRUE))
 summary(mod1.fit) 
 ## 
 ## Call:
@@ -27,25 +27,29 @@ summary(mod1.fit)
 ## with a single scale parameter.
 ## 
 ## Residuals:
-##    Min. 1st Qu.  Median 3rd Qu.    Max. 
-## -3.6340 -0.5984  0.0107  0.6406  3.3560 
+##      Min.   1st Qu.    Median   3rd Qu.      Max. 
+## -3.635000 -0.598400  0.009979  0.640500  3.358000 
 ## 
 ##             Estimate    S.E.      z P[|Z>z|]    
-## (Intercept)  -0.0001  0.0146 -0.008    0.994    
-## lambda        0.1185  0.0124  9.574   <2e-16 ***
+## (Intercept)  -0.0001  0.0144 -0.008    0.994    
+## lambda        0.0007  0.0001 10.331   <2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM failed to converge. No. of iterations: 10
-## Standard deviation of errors: 0.9285 with S.E.: 0.0104
-## T2 statistic: 0.002107 on ??? degrees of freedom.
-## Log-likelihood value: -5797.303
+## EM converged to within 1e-07 tolerance. No. of iterations: 101
+## Standard deviation of errors: 0.9206 with S.E.: 0.0103
+## T2 statistic: 58.76 on ??? degrees of freedom.
+## Log-likelihood value: -5503.85
 ```
 
 ``` r
 # Model 2: ANOVA RKHS
 mod2 <- kernL(normexam ~ school * avslrt, data = tutorial)
-mod2.fit <- iprior(mod2, control = list(silent = TRUE, maxit = 10, report = 1))
+mod2.fit <- iprior(mod2, control = list(progress = "full", maxit = 10))
+##                     Log-lik. Pred.log-l. Delta_i,i-1     lambda1     lambda2         psi 
+## Iteration 0:      -6468.8804          NA          NA  0.05680911  0.06483809  0.42890422 .
+## Iteration 10:     -5681.0094  -5065.4100  5.32384356  0.01921350  0.00733518  1.15967053 
+## EM NOT CONVERGED!
 summary(mod2.fit) 
 ## 
 ## Call:
@@ -58,19 +62,19 @@ summary(mod2.fit)
 ## 
 ## Residuals:
 ##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -3.63500 -0.60050  0.01078  0.64020  3.35800 
+## -3.63500 -0.59970  0.01039  0.64060  3.35800 
 ## 
 ##             Estimate    S.E.      z P[|Z>z|]    
 ## (Intercept)  -0.0001  0.0146 -0.008    0.994    
-## lam1.school   0.0267  0.0028  9.554   <2e-16 ***
-## lam2.avslrt   0.0014  0.0006  2.348    0.019 *  
+## lam1.school   0.0192  0.0020  9.512   <2e-16 ***
+## lam2.avslrt   0.0073  0.0012  6.335   <2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
 ## EM failed to converge. No. of iterations: 10
-## Standard deviation of errors: 0.9284 with S.E.: 0.0104
-## T2 statistic: 0.04101 on ??? degrees of freedom.
-## Log-likelihood value: -5701.876
+## Standard deviation of errors: 0.9286 with S.E.: 0.0104
+## T2 statistic: 0.07634 on ??? degrees of freedom.
+## Log-likelihood value: -5681.009
 ```
 
 Plots to compare the predicted values against standard multilevel models.
@@ -95,41 +99,69 @@ str(cattle)
 
 ``` r
 # Model 1: weight ~ f(time)
-mod1.fit <- iprior(weight ~ day, data = cattle, model = list(kernel = "FBM"),
-                   control = list(silent = TRUE))
+mod1 <- kernL(weight ~ day, data = cattle, 
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod1.fit <- ipriorOptim(mod1)
+## Iteration 0:    Log-likelihood = -11141.527 
+## Iteration 1:    Log-likelihood = -5671.1061 ........
+## Iteration 2:    Log-likelihood = -5084.4733 .......
+## Iteration 3:    Log-likelihood = -4655.0629 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 2800.027247
+## iter   20 value 2792.873353
+## final  value 2792.873352 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod1.fit) 
 ## 
 ## Call:
 ## iprior(formula = weight ~ day, data = cattle)
 ## 
 ## RKHS used:
-## Fractional Brownian Motion with Hurst coef. 0.5 (day) 
+## Fractional Brownian Motion with Hurst coef. 0.3 (day) 
 ## with a single scale parameter.
 ## 
 ## Residuals:
-##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -60.0700  -9.5470   0.8237  10.3500  48.2200 
+##    Min. 1st Qu.  Median 3rd Qu.    Max. 
+## -59.220  -9.715   1.172  10.500  47.090 
 ## 
-##             Estimate     S.E.       z P[|Z>z|]    
-## (Intercept) 283.4727   0.6355 446.081   <2e-16 ***
-## lambda        0.8353   0.2730   3.059    0.002 ** 
+##             Estimate     S.E.       z  P[|Z>z|]    
+## (Intercept) 283.4727   0.6278 451.511 < 2.2e-16 ***
+## lambda        4.4088   1.1502   3.833 < 2.2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 1633
-## Standard deviation of errors: 16.33 with S.E.: 0.4522
-## T2 statistic: 6.278 on ??? degrees of freedom.
-## Log-likelihood value: -2789.23
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 16.23 with S.E.: 0.4395
+## T2 statistic: 8.756 on ??? degrees of freedom.
+## Log-likelihood value: -2792.803
 plot(mod1.fit, plots = "fitted")
 ```
 
 ![](More-examples_files/figure-markdown_github/iprior2.1-1.png)
 
 ``` r
-## Model 2: weight ~ f(time) + f(treatment) + f(time dependent treatment)
-mod2.fit <- iprior(weight ~ day + group + group:day, data = cattle, 
-                   model = list(kernel = "FBM"),
-                   control = list(silent = TRUE))
+# Model 2: weight ~ f(time) + f(treatment) + f(time dependent treatment)
+mod2 <- kernL(weight ~ day + group + group:day, data = cattle, 
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod2.fit <- ipriorOptim(mod2)
+## Iteration 0:    Log-likelihood = -91339.694 
+## Iteration 1:    Log-likelihood = -18457.456 ........
+## Iteration 2:    Log-likelihood = -15223.958 .......
+## Iteration 3:    Log-likelihood = -12779.444 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 2843.545551
+## final  value 2843.545551 
+## stopped after 10 iterations
+## 
+## Preparing iprior output... DONE.
 summary(mod2.fit) 
 ## 
 ## Call:
@@ -137,24 +169,24 @@ summary(mod2.fit)
 ## 
 ## RKHS used:
 ## Pearson (group) 
-## Fractional Brownian Motion with Hurst coef. 0.5 (day) 
+## Fractional Brownian Motion with Hurst coef. 0.3 (day) 
 ## with multiple scale parameters.
 ## 
 ## Residuals:
-##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -60.3600  -9.7850   0.9071  10.3200  47.9400 
+##    Min. 1st Qu.  Median 3rd Qu.    Max. 
+## -60.510  -9.541   1.083  10.310  47.110 
 ## 
 ##             Estimate     S.E.       z P[|Z>z|]    
-## (Intercept) 283.4727   0.6353 446.223   <2e-16 ***
-## lam1.day      0.8350   0.2729   3.060    0.002 ** 
-## lam2.group    0.0191   0.0493   0.386    0.699    
+## (Intercept) 283.4727   0.5887 481.527   <2e-16 ***
+## lam1.day      1.0631   0.4343   2.448    0.014 *  
+## lam2.group    0.1262   0.1981   0.637    0.524    
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 1648
-## Standard deviation of errors: 16.32 with S.E.: 0.4525
-## T2 statistic: 6.588 on ??? degrees of freedom.
-## Log-likelihood value: -2789.201
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 15.16 with S.E.: 0.4163
+## T2 statistic: 111.3 on ??? degrees of freedom.
+## Log-likelihood value: -2840.402
 plot(mod2.fit, plots = "fitted")
 ```
 
@@ -162,9 +194,22 @@ plot(mod2.fit, plots = "fitted")
 
 ``` r
 # Model 3: weight ~ f(time) + f(cow index) + f(time dependent cow index)
-mod3.fit <- iprior(weight ~ day + id + id:day, data = cattle, 
-                   model = list(kernel = "FBM"),
-                   control = list(silent = TRUE))
+mod3 <- kernL(weight ~ day + id + id:day, data = cattle, 
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod3.fit <- ipriorOptim(mod3)
+## Iteration 0:    Log-likelihood = -5210.4161 
+## Iteration 1:    Log-likelihood = -3375.2717 ........
+## Iteration 2:    Log-likelihood = -2834.4458 .......
+## Iteration 3:    Log-likelihood = -2556.0101 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 2267.084195
+## final  value 2266.393380 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod3.fit) 
 ## 
 ## Call:
@@ -172,24 +217,24 @@ summary(mod3.fit)
 ## 
 ## RKHS used:
 ## Pearson (id) 
-## Fractional Brownian Motion with Hurst coef. 0.5 (day) 
+## Fractional Brownian Motion with Hurst coef. 0.3 (day) 
 ## with multiple scale parameters.
 ## 
 ## Residuals:
 ##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -13.1800  -1.6620   0.1389   1.6530  11.6200 
+## -7.63300 -0.86670  0.02238  0.91400  6.24400 
 ## 
 ##             Estimate     S.E.        z  P[|Z>z|]    
-## (Intercept) 283.4727   0.1432 1979.021 < 2.2e-16 ***
-## lam1.day      0.0885   0.0089    9.895 < 2.2e-16 ***
-## lam2.id       0.2032   0.0193   10.509 < 2.2e-16 ***
+## (Intercept) 283.4727   0.1062 2670.319 < 2.2e-16 ***
+## lam1.day      0.3806   0.0357   10.677 < 2.2e-16 ***
+## lam2.id       0.1634   0.0178    9.174 < 2.2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 2957
-## Standard deviation of errors: 3.68 with S.E.: 0.1569
-## T2 statistic: 333.5 on ??? degrees of freedom.
-## Log-likelihood value: -2295.164
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 2.727 with S.E.: 0.2263
+## T2 statistic: 481.1 on ??? degrees of freedom.
+## Log-likelihood value: -2266.393
 plot(mod3.fit, plots = "fitted")
 ```
 
@@ -200,8 +245,22 @@ plot(mod3.fit, plots = "fitted")
 #                   + f(time dependent cow index) 
 #                   + f(time dependent treatment)
 mod4 <- kernL(weight ~ day + id + group + id:day + group:day, data = cattle,
-              model = list(kernel = "FBM"))
-mod4.fit <- ipriorOptim(mod4, control = list(silent = TRUE))
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod4.fit <- ipriorOptim(mod4)
+## Iteration 0:    Log-likelihood = -12051.772 
+## Iteration 1:    Log-likelihood = -10926.036 ........
+## Iteration 2:    Log-likelihood = -9814.7783 .......
+## Iteration 3:    Log-likelihood = -8738.8979 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 2242.445836
+## iter   20 value 2242.299107
+## final  value 2242.299107 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod4.fit) 
 ## 
 ## Call:
@@ -210,64 +269,77 @@ summary(mod4.fit)
 ## 
 ## RKHS used:
 ## Pearson (id, group) 
-## Fractional Brownian Motion with Hurst coef. 0.5 (day) 
+## Fractional Brownian Motion with Hurst coef. 0.3 (day) 
 ## with multiple scale parameters.
 ## 
 ## Residuals:
 ##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -10.9900  -1.4820   0.1279   1.6400  10.3200 
+## -6.33500 -0.91050  0.06261  0.88290  5.68300 
 ## 
 ##             Estimate     S.E.        z P[|Z>z|]    
-## (Intercept) 283.4727   0.1319 2149.427   <2e-16 ***
-## lam1.day      0.0852   0.0085    9.999   <2e-16 ***
-## lam2.id       0.1873   0.0178   10.521   <2e-16 ***
-## lam3.group    1.0195   0.3016    3.381    0.001 ***
+## (Intercept) 283.4727   0.0976 2903.228   <2e-16 ***
+## lam1.day      0.3595   0.0335   10.732   <2e-16 ***
+## lam2.id       0.1518   0.0168    9.042   <2e-16 ***
+## lam3.group    0.4052   0.1351    2.999    0.003 ** 
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 1
-## Standard deviation of errors: 3.388 with S.E.: 0.1477
-## T2 statistic: 344.9 on ??? degrees of freedom.
-## Log-likelihood value: -2270.851
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 2.508 with S.E.: 0.2168
+## T2 statistic: 489.9 on ??? degrees of freedom.
+## Log-likelihood value: -2242.299
 plot(mod4.fit, plots = "fitted")
 ```
 
 ![](More-examples_files/figure-markdown_github/iprior2.4-1.png)
 
 ``` r
-# Model 5: weight ~ f(time) + f(cow index) +  f(treatment) 
-#                   + f(time dependent cow index) 
-#                   + f(time dependent treatment)
-#                   + f(time dependent and treatment dependent cow index)
-mod5 <- kernL(weight ~ (day + id + group)^2, data = cattle,
-              model = list(kernel = "FBM"))
-mod5.fit <- ipriorOptim(mod5, control = list(silent = TRUE))
+# Model 5: weight ~ f(time:cow:treatment)
+mod5 <- kernL(weight ~ day + id + group + id:day + group:day + id:group:day, 
+              data = cattle,
+              model = list(kernel = "FBM", Hurst = 0.3))
+mod5.fit <- ipriorOptim(mod5)
+## Iteration 0:    Log-likelihood = -9815.9408 
+## Iteration 1:    Log-likelihood = -8905.4267 ........
+## Iteration 2:    Log-likelihood = -8026.3999 .......
+## Iteration 3:    Log-likelihood = -7191.6031 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 2267.075719
+## iter   20 value 2242.387136
+## final  value 2242.299112 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod5.fit) 
 ## 
 ## Call:
-## iprior(formula = weight ~ (day + id + group)^2, data = cattle)
+## iprior(formula = weight ~ day + id + group + id:day + group:day + 
+##     id:group:day, data = cattle)
 ## 
 ## RKHS used:
 ## Pearson (id, group) 
-## Fractional Brownian Motion with Hurst coef. 0.5 (day) 
+## Fractional Brownian Motion with Hurst coef. 0.3 (day) 
 ## with multiple scale parameters.
 ## 
 ## Residuals:
-##      Min.   1st Qu.    Median   3rd Qu.      Max. 
-## -12.75000  -1.70300   0.07933   1.82200  12.48000 
+##     Min.  1st Qu.   Median  3rd Qu.     Max. 
+## -6.33400 -0.91040  0.06263  0.88280  5.68200 
 ## 
-##             Estimate     S.E.       z  P[|Z>z|]    
-## (Intercept) 283.4727   1.0178 278.523 < 2.2e-16 ***
-## lam1.day      0.1390   0.0146   9.538 < 2.2e-16 ***
-## lam2.id       0.0989   0.0104   9.537 < 2.2e-16 ***
-## lam3.group    1.4933   0.2489   5.999 < 2.2e-16 ***
+##             Estimate     S.E.        z P[|Z>z|]    
+## (Intercept) 283.4727   0.0976 2903.555   <2e-16 ***
+## lam1.day      0.3595   0.0261   13.789   <2e-16 ***
+## lam2.id       0.1518   0.0124   12.276   <2e-16 ***
+## lam3.group    0.4054   0.1350    3.002    0.003 ** 
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 4
-## Standard deviation of errors: 3.767 with S.E.: 0.1493
-## T2 statistic: 272.3 on ??? degrees of freedom.
-## Log-likelihood value: -2250.877
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 2.508 with S.E.: 0.1946
+## T2 statistic: 489.9 on ??? degrees of freedom.
+## Log-likelihood value: -2242.299
 plot(mod5.fit, plots = "fitted")
 ```
 
@@ -275,12 +347,12 @@ plot(mod5.fit, plots = "fitted")
 
 A table comparing the 5 I-prior models fitted.
 
-    ##                          Log-likelihood Error s.d. No. of lambda
-    ## mod1 (time)                   -2789.230  16.325610             1
-    ## mod2 (time & treat)           -2789.201  16.320424             2
-    ## mod3 (time & cow)             -2295.164   3.679874             2
-    ## mod4 (time, cow & treat)      -2270.851   3.388163             3
-    ## mod5 (time & cow:treat)       -2250.877   3.766853             3
+    ##                             Log-likelihood Error s.d. No. of lambda
+    ## mod1 (time)                      -2792.803  16.225212             1
+    ## mod2 (time, treat)               -2840.402  15.159775             2
+    ## mod3 (time, cow)                 -2266.393   2.727224             2
+    ## mod4 (time:treat, time:cow)      -2242.299   2.508428             3
+    ## mod5 (time:cow:treat)            -2242.299   2.508200             3
 
 Example 3: Regression with functional covariate
 -----------------------------------------------
@@ -294,21 +366,9 @@ We will fit an I-prior curve on this dataset to predict fat content. The six mod
 ``` r
 # Prepare data for iprior
 # n = 215, use first 160 for training
-absorp2 <- absorp ^ 2  # squared terms
-absorp3 <- absorp ^ 3  # cubic terms
 absorpTrain <- -t(diff(t(absorp)))  # this takes first differences using diff()
 absorpTest <- absorpTrain[161:215,]
 absorpTrain <- absorpTrain[1:160,]
-
-# Quadratic terms
-absorpTrain2 <- -t(diff(t(absorp2)))
-absorpTest2 <- absorpTrain2[161:215,]
-absorpTrain2 <- absorpTrain2[1:160,]
-
-# Cubic terms
-absorpTrain3 <- -t(diff(t(absorp3)))
-absorpTest3 <- absorpTrain3[161:215,]
-absorpTrain3 <- absorpTrain3[1:160,]
 
 # Responses
 fatTrain <- endpoints$fat[1:160]
@@ -317,7 +377,23 @@ fatTest <- endpoints$fat[161:215]
 
 ``` r
 # Model 1: Canonical RKHS (linear)
-mod1 <- iprior(y = fatTrain, absorpTrain, control = list(progress = "none"))
+mod1 <- kernL(y = fatTrain, absorpTrain)
+mod1 <- ipriorOptim(mod1)
+## Iteration 0:    Log-likelihood = -10481.696 
+## Iteration 1:    Log-likelihood = -479.33976 ........
+## Iteration 2:    Log-likelihood = -468.86104 .......
+## Iteration 3:    Log-likelihood = -463.19805 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 459.661705
+## iter   20 value 416.071473
+## iter   30 value 409.324264
+## final  value 409.324211 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod1)
 ## 
 ## Call:
@@ -328,87 +404,135 @@ summary(mod1)
 ## with a single scale parameter.
 ## 
 ## Residuals:
-##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -10.4200  -1.5940   0.0858   1.8110   7.3940 
+##      Min.   1st Qu.    Median   3rd Qu.      Max. 
+## -10.42000  -1.59200   0.08525   1.81100   7.39400 
 ## 
 ##             Estimate     S.E.      z P[|Z>z|]    
-## (Intercept)   17.293    0.225 76.867   <2e-16 ***
-## lambda      3846.042 1240.493  3.100    0.002 ** 
+## (Intercept)   17.293    0.225 76.870   <2e-16 ***
+## lambda      3860.446 1244.659  3.102    0.002 ** 
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 3536
+## Routine converged via EM and direct optimisation.
 ## Standard deviation of errors: 2.846 with S.E.: 0.1622
-## T2 statistic: 5.494 on ??? degrees of freedom.
+## T2 statistic: 5.481 on ??? degrees of freedom.
 ## Log-likelihood value: -409.3242
 ```
 
 ``` r
 # Model 2: Canonical RKHS (quadratic)
-mod2 <- iprior(y = fatTrain, absorpTrain, absorpTrain2, 
-               model = list(order = c("1", "1^2")),
-               control = list(progress = "none"))
+mod2 <- kernL(y = fatTrain, absorpTrain, absorpTrain ^ 2, 
+               model = list(order = c("1", "1^2")))
+mod2 <- ipriorOptim(mod2)
+## Iteration 0:    Log-likelihood = -9456.9672 
+## Iteration 1:    Log-likelihood = -542.98608 ........
+## Iteration 2:    Log-likelihood = -512.24657 .......
+## Iteration 3:    Log-likelihood = -502.41893 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 498.027599
+## iter   20 value 282.166375
+## iter   30 value 279.638628
+## final  value 279.638628 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod2)
 ## 
 ## Call:
-## iprior(y = fatTrain, absorpTrain, absorpTrain2, model = list(order = c("1", 
+## iprior(y = fatTrain, absorpTrain, absorpTrain^2, model = list(order = c("1", 
 ##     "1^2")))
 ## 
 ## RKHS used:
-## Canonical (absorpTrain, absorpTrain2) 
-## with multiple scale parameters.
+## Canonical (absorpTrain, absorpTrain^2) 
+## with a single scale parameter.
 ## 
 ## Residuals:
 ##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -22.6900  -2.3750   0.1057   2.6040  11.4200 
+## -2.31200 -0.41330  0.02037  0.43340  2.14900 
 ## 
-##             Estimate     S.E.      z P[|Z>z|]    
-## (Intercept)  17.2931   0.3454 50.060   <2e-16 ***
-## lambda      -11.3952   3.7660 -3.026    0.002 ** 
+##              Estimate      S.E.       z  P[|Z>z|]    
+## (Intercept)   17.2931    0.0568 304.285 < 2.2e-16 ***
+## lambda      8292.2248  279.0411  29.717 < 2.2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 2454
-## Standard deviation of errors: 4.37 with S.E.: 0.2628
-## T2 statistic: 5.051 on ??? degrees of freedom.
-## Log-likelihood value: -476.7665
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 0.7189 with S.E.: 0.0521
+## T2 statistic: 31.65 on ??? degrees of freedom.
+## Log-likelihood value: -279.6386
 ```
 
 ``` r
 # Model 3: Canonical RKHS (cubic) 
-mod3 <- iprior(y = fatTrain, absorpTrain, absorpTrain2, absorpTrain3,
-               model = list(order = c("1", "1^2", "1^3")),
-               control = list(progress = "none"))
+mod3 <- kernL(y = fatTrain, absorpTrain, absorpTrain ^ 2, absorpTrain ^ 3,
+               model = list(order = c("1", "1^2", "1^3")))
+mod3 <- ipriorOptim(mod3)
+## Iteration 0:    Log-likelihood = -4082.6506 
+## Iteration 1:    Log-likelihood = -638.91098 ........
+## Iteration 2:    Log-likelihood = -538.42808 .......
+## Iteration 3:    Log-likelihood = -505.02277 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 498.264723
+## iter   20 value 464.624641
+## iter   30 value 300.867692
+## final  value 300.867552 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod3)
 ## 
 ## Call:
-## iprior(y = fatTrain, absorpTrain, absorpTrain2, absorpTrain3, 
+## iprior(y = fatTrain, absorpTrain, absorpTrain^2, absorpTrain^3, 
 ##     model = list(order = c("1", "1^2", "1^3")))
 ## 
 ## RKHS used:
-## Canonical (absorpTrain, absorpTrain2, absorpTrain3) 
-## with multiple scale parameters.
+## Canonical (absorpTrain, absorpTrain^2, absorpTrain^3) 
+## with a single scale parameter.
 ## 
 ## Residuals:
 ##     Min.  1st Qu.   Median  3rd Qu.     Max. 
-## -31.8800  -3.8730  -0.6598   3.3220  16.8400 
+## -3.04400 -0.50810  0.03052  0.48740  2.16100 
 ## 
-##             Estimate    S.E.      z  P[|Z>z|]    
-## (Intercept)  17.2931  0.4861 35.572 < 2.2e-16 ***
-## lambda        1.8388  0.4152  4.428 < 2.2e-16 ***
+##              Estimate      S.E.      z  P[|Z>z|]    
+## (Intercept)   17.2931    0.0684 252.76 < 2.2e-16 ***
+## lambda      2920.4302  252.1970  11.58 < 2.2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 1217
-## Standard deviation of errors: 6.149 with S.E.: 0.3687
-## T2 statistic: 5.187 on ??? degrees of freedom.
-## Log-likelihood value: -531.1224
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 0.8654 with S.E.: 0.0655
+## T2 statistic: 31.58 on ??? degrees of freedom.
+## Log-likelihood value: -300.8676
 ```
 
 ``` r
-# Model 4: FBM RKHS (Hurst = 0.5) 
+# Model 4: FBM RKHS (Hurst = 0.5) 1.8467 265.2988
 mod4 <- kernL(y = fatTrain, absorpTrain, model = list(kernel = "FBM"))
-mod4 <- ipriorOptim(mod4, control = list(silent = TRUE))
+mod4 <- ipriorOptim(mod4)
+## Iteration 0:    Log-likelihood = -4876.5938 
+## Iteration 1:    Log-likelihood = -1032.2183 ........
+## Iteration 2:    Log-likelihood = -750.51333 .......
+## Iteration 3:    Log-likelihood = -655.39362 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## iter   10 value 264.226375
+## iter   20 value 256.124039
+## iter   30 value 240.727046
+## iter   40 value 223.805775
+## iter   50 value 207.956827
+## iter   60 value 197.419591
+## final  value 197.419591 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod4)
 ## 
 ## Call:
@@ -420,24 +544,24 @@ summary(mod4)
 ## 
 ## Residuals:
 ##       Min.    1st Qu.     Median    3rd Qu.       Max. 
-## -2.551e-05 -5.296e-06  3.101e-07  5.700e-06  2.406e-05 
+## -3.091e-05 -4.693e-06 -2.120e-08  3.865e-06  3.564e-05 
 ## 
-##             Estimate    S.E.          z  P[|Z>z|]    
-## (Intercept)  17.2931  0.0001 123340.515 < 2.2e-16 ***
-## lambda        0.0541  0.0104      5.214 < 2.2e-16 ***
+##             Estimate    S.E.         z  P[|Z>z|]    
+## (Intercept)  17.2931  0.0002 1.048e+05 < 2.2e-16 ***
+## lambda        0.0603  0.0121 4.995e+00 < 2.2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 64
-## Standard deviation of errors: 0.001773 with S.E.: 3e-04
-## T2 statistic: 130 on ??? degrees of freedom.
-## Log-likelihood value: -195.3932
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 0.002037 with S.E.: 4e-04
+## T2 statistic: 138 on ??? degrees of freedom.
+## Log-likelihood value: -197.1388
 ```
 
 ``` r
 # Model 5: FBM RKHS (Hurst = 0.62)
 mod5 <- kernL(y = fatTrain, absorpTrain, 
-              model = list(kernel = "FBM", Hurst = 0.62))
+               model = list(kernel = "FBM", Hurst = 0.62))
 mod5 <- ipriorOptim(mod5, control = list(silent = TRUE))
 summary(mod5)
 ## 
@@ -450,26 +574,38 @@ summary(mod5)
 ## with a single scale parameter.
 ## 
 ## Residuals:
-##       Min.    1st Qu.     Median    3rd Qu.       Max. 
-## -1.021e-04 -4.597e-05 -2.296e-05  3.608e-05  1.927e-04 
+##     Min.  1st Qu.   Median  3rd Qu.     Max. 
+## -0.75900 -0.14490  0.01323  0.12090  0.59150 
 ## 
-##             Estimate    S.E.          z  P[|Z>z|]    
-## (Intercept)  17.2931  0.0001 237145.261 < 2.2e-16 ***
-## lambda        0.1607  0.0308      5.211 < 2.2e-16 ***
+##             Estimate    S.E.       z  P[|Z>z|]    
+## (Intercept)  17.2931  0.0315 549.547 < 2.2e-16 ***
+## lambda       39.7735  4.6499   8.554 < 2.2e-16 ***
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM failed to converge. No. of iterations: 50000
-## Standard deviation of errors: 0.000922 with S.E.: 2e-04
-## T2 statistic: 136.3 on ??? degrees of freedom.
-## Log-likelihood value: -193.9948
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 0.398 with S.E.: 0.0441
+## T2 statistic: 97.38 on ??? degrees of freedom.
+## Log-likelihood value: -258.5089
 ```
 
 ``` r
 ## Model 6: FBM RKHS (Hurst = 0.99)
 mod6 <- kernL(y = fatTrain, absorpTrain, 
-              model = list(kernel = "FBM", Hurst = 0.99))
-mod6 <- ipriorOptim(mod6, control = list(silent = TRUE)
+               model = list(kernel = "FBM", Hurst = 0.99))
+mod6 <- ipriorOptim(mod6)
+## Iteration 0:    Log-likelihood = -960.38598 
+## Iteration 1:    Log-likelihood = -686.06674 ........
+## Iteration 2:    Log-likelihood = -614.00145 .......
+## Iteration 3:    Log-likelihood = -537.11231 .......
+## EM NOT CONVERGED!
+## 
+## Now switching to optim...
+## 
+## final  value 414.332800 
+## converged
+## 
+## Preparing iprior output... DONE.
 summary(mod6)
 ## 
 ## Call:
@@ -481,27 +617,27 @@ summary(mod6)
 ## with a single scale parameter.
 ## 
 ## Residuals:
-##      Min.   1st Qu.    Median   3rd Qu.      Max. 
-## -0.884200 -0.182400  0.008321  0.184700  0.776100 
+##     Min.  1st Qu.   Median  3rd Qu.     Max. 
+## -10.6500  -1.5940   0.1645   1.9450   7.5200 
 ## 
-##               Estimate       S.E.       z  P[|Z>z|]    
-## (Intercept)     17.293      0.033 524.467 < 2.2e-16 ***
-## lambda      -48039.721   5450.539  -8.814 < 2.2e-16 ***
+##              Estimate      S.E.      z P[|Z>z|]    
+## (Intercept)   17.2931    0.2166 79.832   <2e-16 ***
+## lambda      1029.9182  371.5321  2.772    0.006 ** 
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
-## EM converged to within 1e-07 tolerance. No. of iterations: 12961
-## Standard deviation of errors: 0.4171 with S.E.: 0.0336
-## T2 statistic: 68.74 on ??? degrees of freedom.
-## Log-likelihood value: -261.6297
+## Routine converged via EM and direct optimisation.
+## Standard deviation of errors: 2.74 with S.E.: 0.1556
+## T2 statistic: 21.05 on ??? degrees of freedom.
+## Log-likelihood value: -414.2445
 ```
 
 This table summarises the six models.
 
-    ##                Log-lik     Training      Test
-    ## Linear       -409.3242 2.8457252399 3.2407702
-    ## Quadratic    -476.7665 4.3696270802 4.3196471
-    ## Cubic        -531.1224 6.1492525667 5.9178962
-    ## FBM gam=0.50 -195.3932 0.0017734653 0.8581557 
-    ## FBM gam=0.62 -193.9948 0.0009220163 0.8318510 (not yet converged)
-    ## FBM gam=0.99 -261.6297 0.4170764576 0.7075868
+    ##                Log-lik    Training      Test
+    ## Linear       -409.3242 2.845641147 3.2403907
+    ## Quadratic    -279.6386 0.718875093 1.2297309
+    ## Cubic        -300.8676 0.865404879 1.6657501
+    ## FBM gam=0.50 -197.1388 0.002036619 0.8581545
+    ## FBM gam=0.62 -258.5089 0.398042012 0.7701600
+    ## FBM gam=0.99 -414.2445 2.740059796 3.2992553
