@@ -1,0 +1,12 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(iprior)
+```
+
+# Kernel functions
+
+$h(x)$
