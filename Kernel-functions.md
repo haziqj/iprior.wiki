@@ -35,7 +35,8 @@ The results of the Moore-Aronszajn Theorem gives us a bijection between the set 
 
 -   Effect: "Straight line" functions.
 -   Vector space: Canonical (`model` option `kernel = "Canonical"`).
--   Kernel function: ..\* *h*(*x*<sub>*i*</sub>, *x*<sub>*k*</sub>)=*x*<sub>*i*</sub>*x*<sub>*k*</sub>
+-   Kernel function:
+-   *h*(*x*<sub>*i*</sub>, *x*<sub>*k*</sub>)=*x*<sub>*i*</sub>*x*<sub>*k*</sub>
 
 -   Accessed through function `fnH2()`.
 
