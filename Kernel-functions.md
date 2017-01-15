@@ -12,7 +12,7 @@ For *i* = 1, …, *n*, consider the regression model
 <!-- $$ -->
 <img src="https://latex.codecogs.com/gif.latex?\begin{gathered}&space;y_i&space;=&space;\alpha&space;&plus;&space;f(\mathbf&space;x_i)&space;&plus;&space;\epsilon_i&space;\\&space;(\epsilon_1,&space;\dots,&space;\epsilon_n)&space;\sim&space;\text{N}(\mathbf&space;0,&space;\psi^{-1}\mathbf&space;I_n)&space;\end{gathered}" title="\begin{gathered} y_i = \alpha + f(\mathbf x_i) + \epsilon_i \\ (\epsilon_1, \dots, \epsilon_n) \sim \text{N}(\mathbf 0, \psi^{-1}\mathbf I_n) \end{gathered}" />
 
-where $f \\in \\mathcal F$, $y\_i \\in \\mathbb R$, and $\\mathbf x\_i = (x\_{i1}, \\dots, x\_{ip}) \\in \\mathcal X$. Let $\\mathcal F$ be a reproducing kernel Hilbert space (RKHS) with kernel $h\_{\\boldsymbol\\lambda}: \\mathcal X \\times \\mathcal X \\rightarrow \\mathbb R$. Then, assuming it exists, the Fisher information *I*\[*f*\] for the function *f* is given by
+where <img src="https://latex.codecogs.com/gif.latex?\inline&space;$f&space;\in&space;\mathcal&space;F$" title="$f \in \mathcal F$" />, $y\_i \\in \\mathbb R$, and $\\mathbf x\_i = (x\_{i1}, \\dots, x\_{ip}) \\in \\mathcal X$. Let $\\mathcal F$ be a reproducing kernel Hilbert space (RKHS) with kernel $h\_{\\boldsymbol\\lambda}: \\mathcal X \\times \\mathcal X \\rightarrow \\mathbb R$. Then, assuming it exists, the Fisher information *I*\[*f*\] for the function *f* is given by
 
 <!-- $$ -->
 <!-- I[f(\mathbf x_i), f(\mathbf x_i')] = \sum_{k=1}^n \sum_{l=1}^n \psi h_{\boldsymbol\lambda}(\mathbf x_i, \mathbf x_k) h_{\boldsymbol\lambda}(\mathbf x_i', \mathbf x_l). -->
