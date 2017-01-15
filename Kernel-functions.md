@@ -35,7 +35,8 @@ Typically, choose some prior mean for the function, such as <img src="https://la
 
 ### The RKHS scale parameter
 
-The scale of an RKHS $\\mathcal F$ over a set $\\mathcal X$ with kernel *h* may be arbitrary. To resolve this, a scale parameter $\\lambda \\in \\mathbb R$ is introduced, resulting in the RKHS denoted by $\\mathcal F\_\\lambda$ with kernel *h*<sub>*λ*</sub> = *λ**h*. These scale parameters are estimated by maximum likelihood in the `iprior` package.
+<!-- The scale of an RKHS $\mathcal F$ over a set $\mathcal X$ with kernel $h$ may be arbitrary. To resolve this, a scale parameter $\lambda \in \mathbb R$ is introduced, resulting in the RKHS denoted by $\mathcal F_\lambda$ with kernel $h_\lambda = \lambda h$. These scale parameters are estimated by maximum likelihood in the `iprior` package. -->
+The scale of an RKHS <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathcal&space;F" title="\mathcal F" /> over a set <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathcal&space;X" title="\mathcal X" /> with kernel <img src="https://latex.codecogs.com/gif.latex?\inline&space;h" title="h" /> may be arbitrary. To resolve this, a scale parameter <img src="https://latex.codecogs.com/gif.latex?\inline&space;\lambda&space;\in&space;\mathbb&space;R" title="\lambda \in \mathbb R" /> is introduced, resulting in the RKHS denoted by <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathcal&space;F_\lambda" title="\mathcal F_\lambda" /> with kernel <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\lambda&space;=&space;\lambda&space;h" title="h_\lambda = \lambda h" />. These scale parameters are estimated by maximum likelihood in the `iprior` package.
 
 Function spaces and kernels
 ---------------------------
@@ -48,11 +49,11 @@ The results of the Moore-Aronszajn Theorem gives us a bijection between the set 
 -   Effect: "Straight line" functions.
 -   Vector space: Canonical (`model` option `kernel = "Canonical"`).
 -   Kernel function:
-    -   Non-centred: *h*(*x*<sub>*i*</sub>, *x*<sub>*k*</sub>)=*x*<sub>*i*</sub>*x*<sub>*k*</sub>
-    -   Centred: $h(x\_i, x\_k) = (x\_i-\\bar x)(x\_k - \\bar x)$ *(used in package)*
+    -   Non-centred: <img src="https://latex.codecogs.com/gif.latex?\inline&space;h(x_i,&space;x_k)&space;=&space;x_i&space;x_k" title="h(x_i, x_k) = x_i x_k" />
+    -   Centred: <img src="https://latex.codecogs.com/gif.latex?\inline&space;h(x_i,&space;x_k)&space;=&space;(x_i-\bar&space;x)(x_k&space;-&space;\bar&space;x)" title="h(x_i, x_k) = (x_i-\bar x)(x_k - \bar x)" /> *(used in package)*
 -   Accessed through function `fnH2()`.
 
-Example: Suppose we have covariate `x` of length `5` and we wish to find all entries of the matrix $\\mathbf H (i,j) = h(x\_i, x\_j)$, for *i*, *j* = 1, …, 5.
+Example: Suppose we have covariate `x` of length `5` and we wish to find all entries of the matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H&space;(i,j)&space;=&space;h(x_i,&space;x_j)" title="\mathbf H (i,j) = h(x_i, x_j)" />, for <img src="https://latex.codecogs.com/gif.latex?\inline&space;i,j=1,\dots,5" title="i,j=1,\dots,5" />.
 
 ``` r
 x <- 1:5
@@ -73,13 +74,13 @@ fnH2(x)
 -   Effect: "Smoothed" functions.
 -   Vector space: Fractional Brownian Motion with Hurst coefficient `gamma` (`model` option `kernel = "FBM,gamma"`).
 -   Kernel function:
-    -   Non-centred: *h*(*x*<sub>*i*</sub>, *x*<sub>*k*</sub>)=|*x*<sub>*i*</sub>|<sup>2*γ*</sup> + |*x*<sub>*k*</sub>|<sup>2*γ*</sup> − |*x*<sub>*i*</sub> − *x*<sub>*k*</sub>|<sup>2*γ*</sup>
-    -   Centred: $h(x\_i, x\_k) = -\\frac{1}{2n} \\sum\_{l=1}^n \\sum\_{l'=1}^n |x\_i-x\_k|^{2\\gamma} - |x\_i-x\_l|^{2\\gamma} - |x\_k-x\_{l'}|^{2\\gamma} + |x\_l-x\_{l'}|^{2\\gamma}$ *(used in package)*
+    -   Non-centred: <img src="https://latex.codecogs.com/gif.latex?\inline&space;h(x_i,&space;x_k)&space;=&space;|x_i|^{2\gamma}&space;&plus;&space;|x_k|^{2\gamma}&space;-&space;|x_i-x_k|^{2\gamma}" title="h(x_i, x_k) = |x_i|^{2\gamma} + |x_k|^{2\gamma} - |x_i-x_k|^{2\gamma}" />
+    -   Centred: <img src="https://latex.codecogs.com/gif.latex?\inline&space;h(x_i,&space;x_k)&space;=&space;-\frac{1}{2n}&space;\sum_{l=1}^n&space;\sum_{l'=1}^n&space;|x_i-x_k|^{2\gamma}&space;-&space;|x_i-x_l|^{2\gamma}&space;-&space;|x_k-x_{l'}|^{2\gamma}&space;&plus;&space;|x_l-x_{l'}|^{2\gamma}" title="h(x_i, x_k) = -\frac{1}{2n} \sum_{l=1}^n \sum_{l'=1}^n |x_i-x_k|^{2\gamma} - |x_i-x_l|^{2\gamma} - |x_k-x_{l'}|^{2\gamma} + |x_l-x_{l'}|^{2\gamma}" /> *(used in package)*
 
-    with *γ* ∈ (0, 1). Note that when *γ* = 1, the FBM kernel reduces to the Canonical kernel.
+    with <img src="https://latex.codecogs.com/gif.latex?\inline&space;\gamma&space;\in&space;(0,1)" title="\gamma \in (0,1)" />. Note that when <img src="https://latex.codecogs.com/gif.latex?\inline&space;\gamma&space;=&space;1" title="\gamma = 1" />, the FBM kernel reduces to the Canonical kernel.
 -   Accessed through function `fnH3()`.
 
-Example: Suppose we have covariate `x` of length `5` and we wish to find all entries of the matrix $\\mathbf H(i,j) = h(x\_i, x\_j)$, for *i*, *j* = 1, …, 5 using the FBM kernel with Hurst coefficient 0.5.
+Example: Suppose we have covariate `x` of length `5` and we wish to find all entries of the matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H&space;(i,j)&space;=&space;h(x_i,&space;x_j)" title="\mathbf H (i,j) = h(x_i, x_j)" />, for <img src="https://latex.codecogs.com/gif.latex?\inline&space;i,j=1,\dots,5" title="i,j=1,\dots,5" /> using the FBM kernel with Hurst coefficient 0.5.
 
 ``` r
 x <- 1:5
@@ -106,10 +107,10 @@ str(fnH3(x, gamma = 1))
 -   Effect: Grouping.
 -   Vector space: Pearson (`model` option `kernel = "Pearson"`; automatically set when objects are of type `factor`).
 -   Kernel function:
-    -   $h(x\_i, x\_k) = \\frac{\\mathbb I\[x\_1 = x\_k\]}{p\_i} - 1$, where $p\_i = \\mathbb P\[X = x\_i\]$. Typically use the empirical value *p*<sub>*i*</sub> = *n*<sub>*i*</sub>/*n*, where *n*<sub>*i*</sub>= number of *X* equal to value of *x*<sub>*i*</sub>.
+    -   <img src="https://latex.codecogs.com/gif.latex?\inline&space;h(x_i,&space;x_k)&space;=&space;\frac{\mathbb&space;I[x_1&space;=&space;x_k]}{p_i}&space;-&space;1" title="h(x_i, x_k) = \frac{\mathbb I[x_1 = x_k]}{p_i} - 1" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;p_i&space;=&space;\mathbb&space;P[X&space;=&space;x_i]" title="p_i = \mathbb P[X = x_i]" />. Typically use the empirical value *p*<sub>*i*</sub> = *n*<sub>*i*</sub>/*n*, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;n_i" title="n_i" /> is the number of <img src="https://latex.codecogs.com/gif.latex?\inline&space;X" title="X" /> equal to value of <img src="https://latex.codecogs.com/gif.latex?\inline&space;x_i" title="x_i" />.
 -   Accessed through function `fnH1()`.
 
-Example: Suppose we have covariate `x` of length `5` with only two unique values, and we wish to find all entries of the matrix $\\mathbf H (i,j) = h(x\_i, x\_j)$, for *i*, *j* = 1, …, 5.
+Example: Suppose we have covariate `x` of length `5` with only two unique values, and we wish to find all entries of the matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H&space;(i,j)&space;=&space;h(x_i,&space;x_j)" title="\mathbf H (i,j) = h(x_i, x_j)" />, for <img src="https://latex.codecogs.com/gif.latex?\inline&space;i,j=1,\dots,5" title="i,j=1,\dots,5" />$.
 
 ``` r
 (x <- factor(c("A", "A", "B", "B", "B")))
