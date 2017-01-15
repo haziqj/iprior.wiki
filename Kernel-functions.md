@@ -129,22 +129,25 @@ fnH1(x)
 
 ### Mixed kernels
 
-Let $\\mathbf x\_i$ be the *p*-dimensional vector of covariate relating to observation *i*. To calculate the kernel $h\_\\lambda(\\mathbf x\_i)$, just add the *p* individual kernels together, as follows:
+<!-- Let $\mathbf x_i$ be the $p$-dimensional vector of covariate relating to observation $i$. To calculate the kernel $h_\lambda(\mathbf x_i)$, just add the $p$ individual kernels together, as follows: -->
+Let <img src="https://latex.codecogs.com/gif.latex?\inline&space;x_i" title="x_i" /> be the <img src="https://latex.codecogs.com/gif.latex?\inline&space;p" title="p" />-dimensional vector of covariate relating to observation <img src="https://latex.codecogs.com/gif.latex?\inline&space;i" title="i" />. To calculate the kernel <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\lambda(\mathbf&space;x_i)" title="h_\lambda(\mathbf x_i)" />, just add the <img src="https://latex.codecogs.com/gif.latex?\inline&space;p" title="p" /> individual kernels together, as follows:
 
 <!-- $$ -->
 <!-- h_\lambda(\mathbf x_i, \mathbf x_k) = \lambda_1h_1(x_{i1}, x_{k1}) + \cdots + \lambda_ph_p(x_{ip}, x_{kp}), -->
 <!-- $$ -->
 <img src="https://latex.codecogs.com/gif.latex?h_\lambda(\mathbf&space;x_i,&space;\mathbf&space;x_k)&space;=&space;\lambda_1h_1(x_{i1},&space;x_{k1})&space;&plus;&space;\cdots&space;&plus;&space;\lambda_ph_p(x_{ip},&space;x_{kp})," title="h_\lambda(\mathbf x_i, \mathbf x_k) = \lambda_1h_1(x_{i1}, x_{k1}) + \cdots + \lambda_ph_p(x_{ip}, x_{kp})," />
 
-where *h*<sub>1</sub>, …, *h*<sub>*p*</sub> can be one of the Canonical, FBM or Pearson kernels stated above. Note that unless all the variabels are on the same scale, or the variables had been standardised already, then it is more apt to introduce *p* different scale parameters, one for each RKHS.
+<!-- where $h_1, \dots, h_p$ can be one of the Canonical, FBM or Pearson kernels stated above. Note that unless all the variabels are on the same scale, or the variables had been standardised already, then it is more apt to introduce $p$ different scale parameters, one for each RKHS. -->
+where <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_1,&space;\dots,&space;h_p" title="h_1, \dots, h_p" /> can be one of the Canonical, FBM or Pearson kernels stated above. Note that unless all the variabels are on the same scale, or the variables had been standardised already, then it is more apt to introduce <img src="https://latex.codecogs.com/gif.latex?\inline&space;p" title="p" /> different scale parameters, one for each RKHS.
 
 ### Interaction effects
 
-Commonly applicable to multilevel models - an interaction between a real variable *x* (e.g. Canonical effect) with a nominal variable *j* (e.g. group indices using Pearson effect) signifies that the effect *x* varies between groups. The kernel in this case is calculated as
+Commonly applicable to multilevel models - an interaction between a real variable <img src="https://latex.codecogs.com/gif.latex?\inline&space;x" title="x" /> (e.g. Canonical effect) with a nominal variable <img src="https://latex.codecogs.com/gif.latex?\inline&space;j" title="j" /> (e.g. group indices using Pearson effect) signifies that the effect <img src="https://latex.codecogs.com/gif.latex?\inline&space;x" title="x" /> varies between groups. The kernel in this case is calculated as
 
 <!-- $$ -->
 <!-- h_\lambda(\mathbf x_i, \mathbf x_k) = \lambda_1 h_1(x_{i}, x_{k}) +  \lambda_2 h_2(j, j') + \lambda_1\lambda_2 h_1(x_{i}, x_{k})h_2(j, j') -->
 <!-- $$ -->
 <img src="https://latex.codecogs.com/gif.latex?h_\lambda(\mathbf&space;x_i,&space;\mathbf&space;x_k)&space;=&space;\lambda_1&space;h_1(x_{i},&space;x_{k})&space;&plus;&space;\lambda_2&space;h_2(j,&space;j')&space;&plus;&space;\lambda_1\lambda_2&space;h_1(x_{i},&space;x_{k})h_2(j,&space;j')" title="h_\lambda(\mathbf x_i, \mathbf x_k) = \lambda_1 h_1(x_{i}, x_{k}) + \lambda_2 h_2(j, j') + \lambda_1\lambda_2 h_1(x_{i}, x_{k})h_2(j, j')" />
 
-In matrix form, $\\mathbf H\_\\lambda = \\lambda\_1 \\mathbf H\_1 + \\lambda\_2 \\mathbf H\_2 + \\lambda\_1 \\lambda\_2 \\mathbf H\_{12}$, where the interaction kernel matrix $\\mathbf H\_{12}$ is simply the [Hadamard product](https://en.wikipedia.org/wiki/Hadamard_product_(matrices)) between $\\mathbf H\_1$ and $\\mathbf H\_2$.
+<!-- In matrix form, $\mathbf H_\lambda = \lambda_1 \mathbf H_1 + \lambda_2 \mathbf H_2 + \lambda_1 \lambda_2 \mathbf H_{12}$, where the interaction kernel matrix $\mathbf H_{12}$ is simply the [Hadamard product](https://en.wikipedia.org/wiki/Hadamard_product_(matrices)) between $\mathbf H_1$ and $\mathbf H_2$. -->
+In matrix form, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H_\lambda&space;=&space;\lambda_1&space;\mathbf&space;H_1&space;&plus;&space;\lambda_2&space;\mathbf&space;H_2&space;&plus;&space;\lambda_1&space;\lambda_2&space;\mathbf&space;H_{12}" title="\mathbf H_\lambda = \lambda_1 \mathbf H_1 + \lambda_2 \mathbf H_2 + \lambda_1 \lambda_2 \mathbf H_{12}" />, where the interaction kernel matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H_{12}" title="\mathbf H_{12}" /> is simply the [Hadamard product](https://en.wikipedia.org/wiki/Hadamard_product_(matrices)) between <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H_1" title="\mathbf H_1" /> and <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H_2" title="\mathbf H_2" />.
