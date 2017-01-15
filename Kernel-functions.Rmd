@@ -11,12 +11,14 @@ library(iprior)
 
 For $i = 1, \dots, n$, consider the regression model
 
-$$
-\begin{gathered}
-y_i = \alpha + f(\mathbf x_i) + \epsilon_i \\
-(\epsilon_1, \dots, \epsilon_n) \sim \text{N}(\mathbf 0, \psi^{-1}\mathbf I_n)
-\end{gathered}
-$$
+<!-- $$ -->
+<!-- \begin{gathered} -->
+<!-- y_i = \alpha + f(\mathbf x_i) + \epsilon_i \\ -->
+<!-- (\epsilon_1, \dots, \epsilon_n) \sim \text{N}(\mathbf 0, \psi^{-1}\mathbf I_n) -->
+<!-- \end{gathered} -->
+<!-- $$ -->
+<a href="https://www.codecogs.com/eqnedit.php?latex=\begin{gathered}&space;y_i&space;=&space;\alpha&space;&plus;&space;f(\mathbf&space;x_i)&space;&plus;&space;\epsilon_i&space;\\&space;(\epsilon_1,&space;\dots,&space;\epsilon_n)&space;\sim&space;\text{N}(\mathbf&space;0,&space;\psi^{-1}\mathbf&space;I_n)&space;\end{gathered}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\begin{gathered}&space;y_i&space;=&space;\alpha&space;&plus;&space;f(\mathbf&space;x_i)&space;&plus;&space;\epsilon_i&space;\\&space;(\epsilon_1,&space;\dots,&space;\epsilon_n)&space;\sim&space;\text{N}(\mathbf&space;0,&space;\psi^{-1}\mathbf&space;I_n)&space;\end{gathered}" title="\begin{gathered} y_i = \alpha + f(\mathbf x_i) + \epsilon_i \\ (\epsilon_1, \dots, \epsilon_n) \sim \text{N}(\mathbf 0, \psi^{-1}\mathbf I_n) \end{gathered}" /></a>
+
 where $f \in \mathcal F$, $y_i \in \mathbb R$, and $\mathbf x_i = (x_{i1}, \dots, x_{ip}) \in \mathcal X$. Let $\mathcal F$ be a reproducing kernel Hilbert space (RKHS) with kernel $h_{\boldsymbol\lambda}: \mathcal X \times \mathcal X \rightarrow \mathbb R$. Then, assuming it exists, the Fisher information $I[f]$ for the function $f$ is given by
 
 $$
@@ -42,7 +44,8 @@ The results of the Moore-Aronszajn Theorem gives us a bijection between the set 
 - Effect: "Straight line" functions.
 - Vector space: Canonical (`model` option `kernel = "Canonical"`).
 - Kernel function:
-  - $h(x_i, x_k) = x_i x_k$
+    - Non-centred: $h(x_i, x_k) = x_i x_k$
+    - Centred: $h(x_i, x_k) = (x_i-\bar x)(x_k - \bar x)$ *(used in package)*
 
 - Accessed through function `fnH2()`.
 

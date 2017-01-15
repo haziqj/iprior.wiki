@@ -4,13 +4,15 @@ Short introduction to I-prior models
 
 For *i* = 1, …, *n*, consider the regression model
 
-$$
-\\begin{gathered}
-y\_i = \\alpha + f(\\mathbf x\_i) + \\epsilon\_i \\\\
-(\\epsilon\_1, \\dots, \\epsilon\_n) \\sim \\text{N}(\\mathbf 0, \\psi^{-1}\\mathbf I\_n)
-\\end{gathered}
-$$
- where $f \\in \\mathcal F$, $y\_i \\in \\mathbb R$, and $\\mathbf x\_i = (x\_{i1}, \\dots, x\_{ip}) \\in \\mathcal X$. Let $\\mathcal F$ be a reproducing kernel Hilbert space (RKHS) with kernel $h\_{\\boldsymbol\\lambda}: \\mathcal X \\times \\mathcal X \\rightarrow \\mathbb R$. Then, assuming it exists, the Fisher information *I*\[*f*\] for the function *f* is given by
+<!-- $$ -->
+<!-- \begin{gathered} -->
+<!-- y_i = \alpha + f(\mathbf x_i) + \epsilon_i \\ -->
+<!-- (\epsilon_1, \dots, \epsilon_n) \sim \text{N}(\mathbf 0, \psi^{-1}\mathbf I_n) -->
+<!-- \end{gathered} -->
+<!-- $$ -->
+<a href="https://www.codecogs.com/eqnedit.php?latex=\begin{gathered}&space;y_i&space;=&space;\alpha&space;&plus;&space;f(\mathbf&space;x_i)&space;&plus;&space;\epsilon_i&space;\\&space;(\epsilon_1,&space;\dots,&space;\epsilon_n)&space;\sim&space;\text{N}(\mathbf&space;0,&space;\psi^{-1}\mathbf&space;I_n)&space;\end{gathered}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\begin{gathered}&space;y_i&space;=&space;\alpha&space;&plus;&space;f(\mathbf&space;x_i)&space;&plus;&space;\epsilon_i&space;\\&space;(\epsilon_1,&space;\dots,&space;\epsilon_n)&space;\sim&space;\text{N}(\mathbf&space;0,&space;\psi^{-1}\mathbf&space;I_n)&space;\end{gathered}" title="\begin{gathered} y_i = \alpha + f(\mathbf x_i) + \epsilon_i \\ (\epsilon_1, \dots, \epsilon_n) \sim \text{N}(\mathbf 0, \psi^{-1}\mathbf I_n) \end{gathered}" /></a>
+
+where $f \\in \\mathcal F$, $y\_i \\in \\mathbb R$, and $\\mathbf x\_i = (x\_{i1}, \\dots, x\_{ip}) \\in \\mathcal X$. Let $\\mathcal F$ be a reproducing kernel Hilbert space (RKHS) with kernel $h\_{\\boldsymbol\\lambda}: \\mathcal X \\times \\mathcal X \\rightarrow \\mathbb R$. Then, assuming it exists, the Fisher information *I*\[*f*\] for the function *f* is given by
 
 $$
 I\[f(\\mathbf x\_i), f(\\mathbf x\_i')\] = \\sum\_{k=1}^n \\sum\_{l=1}^n \\psi h\_{\\boldsymbol\\lambda}(\\mathbf x\_i, \\mathbf x\_k) h\_{\\boldsymbol\\lambda}(\\mathbf x\_i', \\mathbf x\_l).
@@ -36,8 +38,8 @@ The results of the Moore-Aronszajn Theorem gives us a bijection between the set 
 -   Effect: "Straight line" functions.
 -   Vector space: Canonical (`model` option `kernel = "Canonical"`).
 -   Kernel function:
--   *h*(*x*<sub>*i*</sub>, *x*<sub>*k*</sub>)=*x*<sub>*i*</sub>*x*<sub>*k*</sub>
-
+    -   Non-centred: *h*(*x*<sub>*i*</sub>, *x*<sub>*k*</sub>)=*x*<sub>*i*</sub>*x*<sub>*k*</sub>
+    -   Centred: $h(x\_i, x\_k) = (x\_i-\\bar x)(x\_k - \\bar x)$ *(used in package)*
 -   Accessed through function `fnH2()`.
 
 Example: Suppose we have covariate `x` of length `5` and we wish to find all entries of the matrix *H*(*i*, *j*)=*h*(*x*<sub>*i*</sub>, *x*<sub>*j*</sub>), for *i*, *j* = 1, …, 5.
