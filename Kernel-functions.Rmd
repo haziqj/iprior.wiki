@@ -99,7 +99,7 @@ str(fnH3(x, gamma = 1))
     - <img src="https://latex.codecogs.com/gif.latex?\inline&space;h(x_i,&space;x_k)&space;=&space;\frac{\mathbb&space;I[x_1&space;=&space;x_k]}{p_i}&space;-&space;1" title="h(x_i, x_k) = \frac{\mathbb I[x_1 = x_k]}{p_i} - 1" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;p_i&space;=&space;\mathbb&space;P[X&space;=&space;x_i]" title="p_i = \mathbb P[X = x_i]" />. Typically use the empirical value <img src="https://latex.codecogs.com/gif.latex?p_i&space;=&space;n_i/n" title="p_i = n_i/n" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;n_i" title="n_i" /> is the number of <img src="https://latex.codecogs.com/gif.latex?\inline&space;X" title="X" /> equal to value of <img src="https://latex.codecogs.com/gif.latex?\inline&space;x_i" title="x_i" />.
 - Accessed through function `fnH1()`.
 
-Example: Suppose we have covariate `x` of length `5` with only two unique values, and we wish to find all entries of the matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H&space;(i,j)&space;=&space;h(x_i,&space;x_j)" title="\mathbf H (i,j) = h(x_i, x_j)" />, for <img src="https://latex.codecogs.com/gif.latex?\inline&space;i,j=1,\dots,5" title="i,j=1,\dots,5" />$.
+Example: Suppose we have covariate `x` of length `5` with only two unique values, and we wish to find all entries of the matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H&space;(i,j)&space;=&space;h(x_i,&space;x_j)" title="\mathbf H (i,j) = h(x_i, x_j)" />, for <img src="https://latex.codecogs.com/gif.latex?\inline&space;i,j=1,\dots,5" title="i,j=1,\dots,5" />.
 ```{r}
 (x <- factor(c("A", "A", "B", "B", "B")))
 fnH1(x)
