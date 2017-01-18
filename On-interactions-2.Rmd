@@ -1,0 +1,49 @@
+---
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE)
+library(iprior)
+library(lme4)
+```
+
+## Two ways of implementing interactions in I-prior models
+
+```{r}
+# Parsimonious method
+mod1 <- ipriorOptim(kernL(y ~ . ^ 2, simdat), control = list(silent = TRUE))
+summary(mod1)
+```
+
+```{r}
+# Non-parsimonious method
+mod2 <- ipriorOptim(kernL(y ~ . ^ 2, simdat, model = list(parsm = FALSE)), 
+                    control = list(silent = TRUE))
+summary(mod2)
+```
+
+## Comparison
+
+Look at how different the fitted values are.
+
+```{r}
+fit1 <- fitted(mod1)
+fit2 <- fitted(mod2)
+plot(fit1, fit2, 
+     xlab = "Fitted values of parsimonious model", 
+     ylab = "Fitted values of non-parsimonious model")
+abline(0, 1)
+plot(fit1 - fit2, ylab = "Difference between the two models' fitted values")
+abline(0, 0)
+```
+
+What is the mean squared error?
+
+```{r}
+# Parsimonious model
+(mean((fit1 - simdat$y) ^ 2))
+
+# Non-parsimonious model
+(mean((fit2 - simdat$y) ^ 2))
+```
