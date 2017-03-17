@@ -18,7 +18,7 @@ A Gaussian process regression (GPR) is the above regression model with a Gaussia
 <!-- $$ -->
 <img src="https://latex.codecogs.com/gif.latex?(f(x_1),&space;\dots,&space;f(x_n))^\top&space;\sim&space;\text{N}(\mathbf&space;f_0,&space;\mathbf&space;H)" title="(f(x_1), \dots, f(x_n))^\top \sim \text{N}(\mathbf f_0, \mathbf H)" />
 
-where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0&space;=&space;(f(x_1),&space;\dots,&space;f(x_n))^\top" title="\mathbf f_0 = (f(x_1), \dots, f(x_n))^\top" /> and covariance kernel <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" />. Typically, and in the `iprior` package, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0" title="\mathbf f_0" /> is set to zero. The covariance kernel is an <img src="https://latex.codecogs.com/gif.latex?\inline&space;n&space;\times&space;n" title="n \times n" /> symmetric, positive definite matrix with <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> elements <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi(x_i,&space;x_j)" title="h_\phi(x_i, x_j)" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi" title="h_\phi" /> is a kernel function which may depend on some parameters <img src="https://latex.codecogs.com/gif.latex?\inline&space;\phi" title="\phi" />. These kernels are explained [here](https://github.com/haziqjamil/iprior/wiki/Kernel-functions).
+where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0&space;=&space;(f(x_1),&space;\dots,&space;f(x_n))^\top" title="\mathbf f_0 = (f(x_1), \dots, f(x_n))^\top" /> and <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" /> is the covariance kernel. Typically, and in the `iprior` package, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0" title="\mathbf f_0" /> is set to zero. The covariance kernel is an <img src="https://latex.codecogs.com/gif.latex?\inline&space;n&space;\times&space;n" title="n \times n" /> symmetric, positive definite matrix with <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> elements <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi(x_i,&space;x_j)" title="h_\phi(x_i, x_j)" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi" title="h_\phi" /> is a kernel function which may depend on some parameters <img src="https://latex.codecogs.com/gif.latex?\inline&space;\phi" title="\phi" />. These kernels are explained [here](https://github.com/haziqjamil/iprior/wiki/Kernel-functions).
 
 Comparison to I-priors
 ----------------------
@@ -52,11 +52,11 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ``` r
 # GPR with linear kernel
 (mod.fit <- iprior(stack.loss ~ ., stackloss, model = list(rootkern = TRUE, one.lam = TRUE)))
-## Iteration 0:    Log-likelihood = -214.17256 .......
-## Iteration 100:  Log-likelihood = -58.953336 ........
-## Iteration 200:  Log-likelihood = -58.900578 .......
+## Iteration 0:    Log-likelihood = -263.23967 .......
+## Iteration 100:  Log-likelihood = -58.957395 ........
+## Iteration 200:  Log-likelihood = -58.900601 .......
 ## Iteration 300:  Log-likelihood = -58.900244 .
-## Iteration 305:  Log-likelihood = -58.900243 
+## Iteration 306:  Log-likelihood = -58.900243 
 ## EM complete.
 ## 
 ## Call:
@@ -66,7 +66,7 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ## 
 ## Parameter estimates:
 ## (Intercept)      lambda       sigma 
-##  17.5238095   0.6586609   3.1554219
+##   17.523810    0.658651    3.155419
 ```
 
 ``` r
@@ -93,7 +93,7 @@ summary(mod.fit)
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
 ## Routine converged via EM and direct optimisation.
-## Standard deviation of errors: 1.39 with S.E.: 5.0028
+## Standard deviation of errors: 1.39 with S.E.: 5.0029
 ## Log-likelihood value: -60.31451
 ```
 
