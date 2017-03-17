@@ -2,41 +2,61 @@
 Fitting Gaussian process regression models
 ------------------------------------------
 
-Consider the regression model <!-- $$ --> <!-- y_i = f(x_i) + \epsilon_i \\ --> <!-- \epsilon_i \sim \text{N} (0, \sigma^2) \\ --> <!-- i = 1,\dots,n --> <!-- $$ --> <img src="https://latex.codecogs.com/gif.latex?\begin{gathered}&space;y_i&space;=&space;f(x_i)&space;&plus;&space;\epsilon_i&space;\\&space;\epsilon_i&space;\sim&space;\text{N}&space;(0,&space;\sigma^2)&space;\\&space;i&space;=&space;1,\dots,n&space;\end{gathered}" title="\begin{gathered} y_i = f(x_i) + \epsilon_i \\ \epsilon_i \sim \text{N} (0, \sigma^2) \\ i = 1,\dots,n \end{gathered}" /> A Gaussian process regression (GPR) is the above regression model with a Gaussian process prior on *f*, i.e.
-$$
-(f(x\_1), \\dots, f(x\_n))^\\top \\sim \\text{N}(\\mathbf f\_0, \\mathbf H)
-$$
- where $\\mathbf f\_0 = (f(x\_1), \\dots, f(x\_n))^\\top$ and covariance kernel $\\mathbf H$. Typically, and in the `iprior` package, $\\mathbf f\_0$ is set to zero. The covariance kernel is an *n* × *n* symmetric, positive definite matrix with (*i*, *j*) elements *h*<sub>*ϕ*</sub>(*x*<sub>*i*</sub>, *x*<sub>*j*</sub>), where *h*<sub>*ϕ*</sub> is a kernel function which may depend on some parameters *ϕ*. These kernels are explained [here](https://github.com/haziqjamil/iprior/wiki/Kernel-functions).
+Consider the regression model
+
+<!-- $$ -->
+<!-- y_i = f(x_i) + \epsilon_i \\ -->
+<!-- \epsilon_i \sim \text{N} (0, \sigma^2) \\ -->
+<!-- i = 1,\dots,n -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?\begin{gathered}&space;y_i&space;=&space;f(x_i)&space;&plus;&space;\epsilon_i&space;\\&space;\epsilon_i&space;\sim&space;\text{N}&space;(0,&space;\sigma^2)&space;\\&space;i&space;=&space;1,\dots,n&space;\end{gathered}" title="\begin{gathered} y_i = f(x_i) + \epsilon_i \\ \epsilon_i \sim \text{N} (0, \sigma^2) \\ i = 1,\dots,n \end{gathered}" />
+
+A Gaussian process regression (GPR) is the above regression model with a Gaussian process prior on <img src="https://latex.codecogs.com/gif.latex?\inline&space;f" title="f" />, i.e.
+
+<!-- $$ -->
+<!-- (f(x_1), \dots, f(x_n))^\top \sim \text{N}(\mathbf f_0, \mathbf H) -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?(f(x_1),&space;\dots,&space;f(x_n))^\top&space;\sim&space;\text{N}(\mathbf&space;f_0,&space;\mathbf&space;H)" title="(f(x_1), \dots, f(x_n))^\top \sim \text{N}(\mathbf f_0, \mathbf H)" />
+
+where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0&space;=&space;(f(x_1),&space;\dots,&space;f(x_n))^\top" title="\mathbf f_0 = (f(x_1), \dots, f(x_n))^\top" /> and covariance kernel <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" />. Typically, and in the `iprior` package, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0" title="\mathbf f_0" /> is set to zero. The covariance kernel is an <img src="https://latex.codecogs.com/gif.latex?\inline&space;n&space;\times&space;n" title="n \times n" /> symmetric, positive definite matrix with <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> elements <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi(x_i,&space;x_j)" title="h_\phi(x_i, x_j)" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi" title="h_\phi" /> is a kernel function which may depend on some parameters <img src="https://latex.codecogs.com/gif.latex?\inline&space;\phi" title="\phi" />. These kernels are explained [here](https://github.com/haziqjamil/iprior/wiki/Kernel-functions).
 
 Comparison to I-priors
 ----------------------
 
-An I-prior on *f* is
-$$
-(f(x\_1), \\dots, f(x\_n))^\\top \\sim \\text{N}(\\mathbf f\_0, \\sigma^{-2}\\mathbf H^2)
-$$
+An I-prior on <img src="https://latex.codecogs.com/gif.latex?\inline&space;f" title="f" /> is
 
-The joint marginal distribution of the *y*<sub>*i*</sub>s is multivariate normal some mean $\\boldsymbol\\alpha$ and variance $\\mathbf V\_y$. For simplicity, assume one kernel is used, and it is scaled by a scaling parameter *λ*, i.e. the kernel matrix is $\\lambda \\mathbf H$. Under a GP prior,
-$$
-\\mathbf V\_y = \\lambda \\mathbf H + \\sigma^2 \\mathbf I\_n
-$$
- while under an I-prior,
-$$
-\\mathbf V\_y = \\lambda^2\\sigma^{-2} \\mathbf H^2 + \\sigma^2 \\mathbf I\_n
-$$
+<!-- $$ -->
+<!-- (f(x_1), \dots, f(x_n))^\top \sim \text{N}(\mathbf f_0, \sigma^{-2}\mathbf H^2) -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?(f(x_1),&space;\dots,&space;f(x_n))^\top&space;\sim&space;\text{N}(\mathbf&space;f_0,&space;\sigma^{-2}\mathbf&space;H^2)" title="(f(x_1), \dots, f(x_n))^\top \sim \text{N}(\mathbf f_0, \sigma^{-2}\mathbf H^2)" />
+
+The joint marginal distribution of the <img src="https://latex.codecogs.com/gif.latex?\inline&space;y_i" title="y_i" />s is multivariate normal some mean <img src="https://latex.codecogs.com/gif.latex?\inline&space;\boldsymbol\alpha" title="\boldsymbol\alpha" /> and variance <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;V_y" title="\mathbf V_y" />. For simplicity, assume one kernel is used, and it is scaled by a scaling parameter <img src="https://latex.codecogs.com/gif.latex?\inline&space;\lambda" title="\lambda" />, i.e. the kernel matrix is <img src="https://latex.codecogs.com/gif.latex?\inline&space;\lambda&space;\mathbf&space;H" title="\lambda \mathbf H" />. Under a GP prior,
+
+<!-- $$ -->
+<!-- \mathbf V_y = \lambda \mathbf H + \sigma^2 \mathbf I_n -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?\mathbf&space;V_y&space;=&space;\lambda&space;\mathbf&space;H&space;&plus;&space;\sigma^2&space;\mathbf&space;I_n" title="\mathbf V_y = \lambda \mathbf H + \sigma^2 \mathbf I_n" />
+
+while under an I-prior,
+
+<!-- $$ -->
+<!-- \mathbf V_y = \lambda^2\sigma^{-2} \mathbf H^2 + \sigma^2 \mathbf I_n -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?\mathbf&space;V_y&space;=&space;\lambda^2\sigma^{-2}&space;\mathbf&space;H^2&space;&plus;&space;\sigma^2&space;\mathbf&space;I_n" title="\mathbf V_y = \lambda^2\sigma^{-2} \mathbf H^2 + \sigma^2 \mathbf I_n" />
 
 Estimating GPR models
 ---------------------
 
-The I-prior framework allows us to estimate GPR models. All we have to do is work with the root covariance kernels $\\mathbf H^{1/2}$, and define $\\tilde\\lambda = \\lambda^2/\\sigma^2$ and we arrive at the same parameterisation as the GPR model. As of version `0.6.4.9002`, the package can accommodate GPR models through an optional `model` setting `rootkern = TRUE`. This is illustrated as follows:
+The I-prior framework allows us to estimate GPR models. All we have to do is work with the root covariance kernels <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H^{1/2}" title="\mathbf H^{1/2}" />, and define <img src="https://latex.codecogs.com/gif.latex?\inline&space;\tilde\lambda&space;=&space;\lambda^2/\sigma^2" title="\tilde\lambda = \lambda^2/\sigma^2" /> and we arrive at the same parameterisation as the GPR model. As of version `0.6.4.9002`, the package can accommodate GPR models through an optional `model` setting `rootkern = TRUE`. This is illustrated as follows:
 
 ``` r
 # GPR with linear kernel
 (mod.fit <- iprior(stack.loss ~ ., stackloss, model = list(rootkern = TRUE, one.lam = TRUE)))
-## Iteration 0:    Log-likelihood = -209.27903 .......
-## Iteration 100:  Log-likelihood = -58.931620 ........
-## Iteration 200:  Log-likelihood = -58.900448 .......
-## Iteration 295:  Log-likelihood = -58.900243 
+## Iteration 0:    Log-likelihood = -214.17256 .......
+## Iteration 100:  Log-likelihood = -58.953336 ........
+## Iteration 200:  Log-likelihood = -58.900578 .......
+## Iteration 300:  Log-likelihood = -58.900244 .
+## Iteration 305:  Log-likelihood = -58.900243 
 ## EM complete.
 ## 
 ## Call:
@@ -46,7 +66,7 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ## 
 ## Parameter estimates:
 ## (Intercept)      lambda       sigma 
-##  17.5238095   0.6586587   3.1554212
+##  17.5238095   0.6586609   3.1554219
 ```
 
 ``` r
@@ -73,7 +93,7 @@ summary(mod.fit)
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ## 
 ## Routine converged via EM and direct optimisation.
-## Standard deviation of errors: 1.39 with S.E.: 5.0029
+## Standard deviation of errors: 1.39 with S.E.: 5.0028
 ## Log-likelihood value: -60.31451
 ```
 
