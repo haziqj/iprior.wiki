@@ -52,11 +52,11 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ``` r
 # GPR with linear kernel
 (mod.fit <- iprior(stack.loss ~ ., stackloss, model = list(rootkern = TRUE, one.lam = TRUE)))
-## Iteration 0:    Log-likelihood = -259.30868 .......
-## Iteration 100:  Log-likelihood = -58.954217 ........
-## Iteration 200:  Log-likelihood = -58.900583 .......
+## Iteration 0:    Log-likelihood = -511.26201 .......
+## Iteration 100:  Log-likelihood = -58.960995 ........
+## Iteration 200:  Log-likelihood = -58.900622 .......
 ## Iteration 300:  Log-likelihood = -58.900244 .
-## Iteration 305:  Log-likelihood = -58.900243 
+## Iteration 308:  Log-likelihood = -58.900243 
 ## EM complete.
 ## 
 ## Call:
@@ -66,7 +66,7 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ## 
 ## Parameter estimates:
 ## (Intercept)      lambda       sigma 
-##  17.5238095   0.6586528   3.1554193
+##  17.5238095   0.6586738   3.1554261
 ```
 
 ``` r
@@ -107,7 +107,7 @@ coef(mod.fit)["lambda"] == mod.fit$lambda ^ 2 * mod.fit$psi == mod.fit$lambda ^ 
 
 and the standard errors in `summary()` have been adjusted accordingly (using the delta method).
 
-> Since the package was intended mainly to fit I-prior models, minimal GPR support is offered. In particular, only GPR models with a single scale parameter (with option `one.lam = TRUE`) makes sense to be fitted using the package. The main reason for this is the EM was not designed with GPR models in mind - the posterior distribution of the random effects is different in GPR and in I-prior models.
+> *WARNING* Since the package was intended mainly to fit I-prior models, minimal GPR support is offered. In particular, only GPR models with a single scale parameter (with option `one.lam = TRUE`) makes sense to be fitted using the package. The main reason for this is the EM was not designed with GPR models in mind - the posterior distribution of the random effects is different in GPR and in I-prior models.
 
 For multiple GP priors with multiple covariance kernels which require multiple lambdas, direct maximisation would be required. The following is one such way to do this, but has not been verified
 
@@ -125,16 +125,22 @@ sigma <- 1 / sqrt(res$par[4])
 Prediction
 ----------
 
-With a normal zero mean and covariance $\\mathbf A$ on $\\mathbf f$, the posterior mean of $\\mathbf f$ is given by the equation
-$$
-\\hat{\\mathbf f} = (\\hat f(x\_1), \\dots, \\hat f(x\_n))^\\top = \\mathbf A(\\mathbf A + \\sigma^2 \\mathbf I\_n)^{-1}\\mathbf y
-$$
- In particular, for the GPR model, $\\mathbf A = \\tilde\\lambda\\mathbf H = \\lambda^2\\psi\\mathbf H$, where *ψ* = 1*σ*<sup>2</sup> is the error precision. For prediction of new data points *x*<sup>\*</sup> = (*x*<sub>1</sub><sup>\*</sup>, …, *x*<sub>*m*</sub><sup>\*</sup>), replace the kernel matrix $\\mathbf H$ in the first occurence of $\\mathbf A$ in the formula above with the *m* × *n* $\\mathbf H^\*$, where the (*i*, *j*) entries of this matrix are
-$$
-\\mathbf H^\*(i,j) = h\_\\phi(x^\*\_i, x\_j)
-$$
- That is, the predicted data points $\\hat{\\mathbf f}^\*$ are
-$$
-\\hat{\\mathbf f}^\* = (\\hat f(x\_1^\*), \\dots, \\hat f(x\_m^\*))^\\top =  \\hat\\lambda^2\\hat\\psi \\mathbf H^\*\\left(\\lambda^2\\psi\\mathbf H + \\frac{1}{\\psi} \\mathbf I\_n\\right)^{-1}\\mathbf y
-$$
- and again note that the estimates $\\hat\\lambda$ and $\\hat\\psi$ are the ones from the I-prior parameterisation, i.e. extracted from `mod.fit$lambda$` and `mod.fit$psi` respectively.
+With a normal zero mean and covariance <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A" title="\mathbf A" /> on <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f" title="\mathbf f" />, the posterior mean of <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f" title="\mathbf f" /> is given by the equation
+
+<!-- $$ -->
+<!-- \hat{\mathbf f} = (\hat f(x_1), \dots, \hat f(x_n))^\top = \mathbf A(\mathbf A + \sigma^2 \mathbf I_n)^{-1}\mathbf y -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?\hat{\mathbf&space;f}&space;=&space;(\hat&space;f(x_1),&space;\dots,&space;\hat&space;f(x_n))^\top&space;=&space;\mathbf&space;A(\mathbf&space;A&space;&plus;&space;\sigma^2&space;\mathbf&space;I_n)^{-1}\mathbf&space;y" title="\hat{\mathbf f} = (\hat f(x_1), \dots, \hat f(x_n))^\top = \mathbf A(\mathbf A + \sigma^2 \mathbf I_n)^{-1}\mathbf y" />
+
+In particular, for the GPR model, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A&space;=&space;\tilde\lambda\mathbf&space;H&space;=&space;\lambda^2\psi\mathbf&space;H" title="\mathbf A = \tilde\lambda\mathbf H = \lambda^2\psi\mathbf H" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\psi&space;=&space;1\sigma^2" title="\psi = 1\sigma^2" /> is the error precision. For prediction of new data points <img src="https://latex.codecogs.com/gif.latex?\inline&space;x^*&space;=&space;(x^*_1,&space;\dots,&space;x^*_m)" title="x^* = (x^*_1, \dots, x^*_m)" />, replace the kernel matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" /> in the first occurence of <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A" title="\mathbf A" /> in the formula above with the <img src="https://latex.codecogs.com/gif.latex?\inline&space;m&space;\times&space;n" title="m \times n" /> <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H^*" title="\mathbf H^*" />, where the <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> entries of this matrix are
+
+<!-- $$ -->
+<!-- \mathbf H^*(i,j) = h_\phi(x^*_i, x_j) -->
+<!-- $$ -->
+<img src="https://latex.codecogs.com/gif.latex?\mathbf&space;H^*(i,j)&space;=&space;h_\phi(x^*_i,&space;x_j)" title="\mathbf H^*(i,j) = h_\phi(x^*_i, x_j)" />
+
+That is, the predicted data points are <!-- $$ --> <!-- \hat{\mathbf f}^* = (\hat f(x_1^*), \dots, \hat f(x_m^*))^\top =  \hat\lambda^2\hat\psi \mathbf H^*\left(\lambda^2\psi\mathbf H + \frac{1}{\psi} \mathbf I_n\right)^{-1}\mathbf y --> <!-- $$ -->
+
+<img src="https://latex.codecogs.com/gif.latex?\hat{\mathbf&space;f}^*&space;=&space;(\hat&space;f(x_1^*),&space;\dots,&space;\hat&space;f(x_m^*))^\top&space;=&space;\hat\lambda^2\hat\psi&space;\mathbf&space;H^*\left(\lambda^2\psi\mathbf&space;H&space;&plus;&space;\frac{1}{\psi}&space;\mathbf&space;I_n\right)^{-1}\mathbf&space;y" title="\hat{\mathbf f}^* = (\hat f(x_1^*), \dots, \hat f(x_m^*))^\top = \hat\lambda^2\hat\psi \mathbf H^*\left(\lambda^2\psi\mathbf H + \frac{1}{\psi} \mathbf I_n\right)^{-1}\mathbf y" />
+
+and again note that the estimates <img src="https://latex.codecogs.com/gif.latex?\inline&space;\hat\lambda" title="\hat\lambda" /> and <img src="https://latex.codecogs.com/gif.latex?\inline&space;\hat\psi" title="\hat\psi" /> are the ones from the I-prior parameterisation, i.e. extracted from `mod.fit$lambda$` and `mod.fit$psi` respectively.
