@@ -18,7 +18,7 @@ A Gaussian process regression (GPR) is the above regression model with a Gaussia
 <!-- $$ -->
 <img src="https://latex.codecogs.com/gif.latex?(f(x_1),&space;\dots,&space;f(x_n))^\top&space;\sim&space;\text{N}(\mathbf&space;f_0,&space;\mathbf&space;H)" title="(f(x_1), \dots, f(x_n))^\top \sim \text{N}(\mathbf f_0, \mathbf H)" />
 
-where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0&space;=&space;(f(x_1),&space;\dots,&space;f(x_n))^\top" title="\mathbf f_0 = (f(x_1), \dots, f(x_n))^\top" /> and <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" /> is the covariance kernel. Typically, and in the `iprior` package, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0" title="\mathbf f_0" /> is set to zero. The covariance kernel is an <img src="https://latex.codecogs.com/gif.latex?\inline&space;n&space;\times&space;n" title="n \times n" /> symmetric, positive definite matrix with <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> elements <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi(x_i,&space;x_j)" title="h_\phi(x_i, x_j)" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi" title="h_\phi" /> is a kernel function which may depend on some parameters <img src="https://latex.codecogs.com/gif.latex?\inline&space;\phi" title="\phi" />. These kernels are explained [here](https://github.com/haziqjamil/iprior/wiki/Kernel-functions).
+where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0&space;=&space;(f(x_1),&space;\dots,&space;f(x_n))^\top" title="\mathbf f_0 = (f_0(x_1), \dots, f_0(x_n))^\top" /> and <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" /> is the covariance kernel. Typically, and in the `iprior` package, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;f_0" title="\mathbf f_0" /> is set to zero. The covariance kernel is an <img src="https://latex.codecogs.com/gif.latex?\inline&space;n&space;\times&space;n" title="n \times n" /> symmetric, positive definite matrix with <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> elements <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi(x_i,&space;x_j)" title="h_\phi(x_i, x_j)" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;h_\phi" title="h_\phi" /> is a kernel function which may depend on some parameters <img src="https://latex.codecogs.com/gif.latex?\inline&space;\phi" title="\phi" />. These kernels are explained [here](https://github.com/haziqjamil/iprior/wiki/Kernel-functions).
 
 Comparison to I-priors
 ----------------------
@@ -47,16 +47,16 @@ while under an I-prior,
 Estimating GPR models
 ---------------------
 
-The I-prior framework allows us to estimate GPR models. All we have to do is work with the root covariance kernels <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H^{1/2}" title="\mathbf H^{1/2}" />, and define <img src="https://latex.codecogs.com/gif.latex?\inline&space;\tilde\lambda&space;=&space;\lambda^2/\sigma^2" title="\tilde\lambda = \lambda^2/\sigma^2" /> and we arrive at the same parameterisation as the GPR model. As of version `0.6.4.9002`, the package can accommodate GPR models through an optional `model` setting `rootkern = TRUE`. This is illustrated as follows:
+The I-prior framework allows us to estimate GPR models. All we have to do is work with the root covariance kernels <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H^{1/2}" title="\mathbf H^{1/2}" />, and define <img src="https://latex.codecogs.com/gif.latex?\inline&space;\tilde\lambda&space;=&space;\lambda^2/\sigma^2&space;=&space;\lambda^2\psi" title="\tilde\lambda = \lambda^2/\sigma^2 = \lambda^2\psi" /> and we arrive at the same parameterisation as the GPR model. As of version `0.6.4.9002`, the package can accommodate GPR models through an optional `model` setting `rootkern = TRUE`. This is illustrated as follows:
 
 ``` r
 # GPR with linear kernel
 (mod.fit <- iprior(stack.loss ~ ., stackloss, model = list(rootkern = TRUE, one.lam = TRUE)))
-## Iteration 0:    Log-likelihood = -263.23967 .......
-## Iteration 100:  Log-likelihood = -58.957395 ........
-## Iteration 200:  Log-likelihood = -58.900601 .......
+## Iteration 0:    Log-likelihood = -259.30868 .......
+## Iteration 100:  Log-likelihood = -58.954217 ........
+## Iteration 200:  Log-likelihood = -58.900583 .......
 ## Iteration 300:  Log-likelihood = -58.900244 .
-## Iteration 306:  Log-likelihood = -58.900243 
+## Iteration 305:  Log-likelihood = -58.900243 
 ## EM complete.
 ## 
 ## Call:
@@ -66,7 +66,7 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ## 
 ## Parameter estimates:
 ## (Intercept)      lambda       sigma 
-##   17.523810    0.658651    3.155419
+##  17.5238095   0.6586528   3.1554193
 ```
 
 ``` r
@@ -106,3 +106,35 @@ coef(mod.fit)["lambda"] == mod.fit$lambda ^ 2 * mod.fit$psi == mod.fit$lambda ^ 
 ```
 
 and the standard errors in `summary()` have been adjusted accordingly (using the delta method).
+
+> Since the package was intended mainly to fit I-prior models, minimal GPR support is offered. In particular, only GPR models with a single scale parameter (with option `one.lam = TRUE`) makes sense to be fitted using the package. The main reason for this is the EM was not designed with GPR models in mind - the posterior distribution of the random effects is different in GPR and in I-prior models.
+
+For multiple GP priors with multiple covariance kernels which require multiple lambdas, direct maximisation would be required. The following is one such way to do this, but has not been verified
+
+``` r
+# Load covariance kernels into mod. There are 3 lambda parameters and 1 psi to 
+# estimate. Use optim to minimise deviance
+mod <- kernL(y ~ x1 + x2 + x3, data, model = list(rootkern = TRUE))
+res <- optim(par = c(1, 1, 1, 1), fn = deviance, object = mod,
+             method = "L-BFGS", lower = c(-Inf, -Inf, -Inf, 1e-9))
+# Convert to GPR parameterisation
+lambda.tilde <- res$par[1:3] * res$par[4]
+sigma <- 1 / sqrt(res$par[4])
+```
+
+Prediction
+----------
+
+With a normal zero mean and covariance $\\mathbf A$ on $\\mathbf f$, the posterior mean of $\\mathbf f$ is given by the equation
+$$
+\\hat{\\mathbf f} = (\\hat f(x\_1), \\dots, \\hat f(x\_n))^\\top = \\mathbf A(\\mathbf A + \\sigma^2 \\mathbf I\_n)^{-1}\\mathbf y
+$$
+ In particular, for the GPR model, $\\mathbf A = \\tilde\\lambda\\mathbf H = \\lambda^2\\psi\\mathbf H$, where *ψ* = 1*σ*<sup>2</sup> is the error precision. For prediction of new data points *x*<sup>\*</sup> = (*x*<sub>1</sub><sup>\*</sup>, …, *x*<sub>*m*</sub><sup>\*</sup>), replace the kernel matrix $\\mathbf H$ in the first occurence of $\\mathbf A$ in the formula above with the *m* × *n* $\\mathbf H^\*$, where the (*i*, *j*) entries of this matrix are
+$$
+\\mathbf H^\*(i,j) = h\_\\phi(x^\*\_i, x\_j)
+$$
+ That is, the predicted data points $\\hat{\\mathbf f}^\*$ are
+$$
+\\hat{\\mathbf f}^\* = (\\hat f(x\_1^\*), \\dots, \\hat f(x\_m^\*))^\\top =  \\hat\\lambda^2\\hat\\psi \\mathbf H^\*\\left(\\lambda^2\\psi\\mathbf H + \\frac{1}{\\psi} \\mathbf I\_n\\right)^{-1}\\mathbf y
+$$
+ and again note that the estimates $\\hat\\lambda$ and $\\hat\\psi$ are the ones from the I-prior parameterisation, i.e. extracted from `mod.fit$lambda$` and `mod.fit$psi` respectively.
