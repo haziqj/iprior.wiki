@@ -52,9 +52,9 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ``` r
 # GPR with linear kernel
 (mod.fit <- iprior(stack.loss ~ ., stackloss, model = list(rootkern = TRUE, one.lam = TRUE)))
-## Iteration 0:    Log-likelihood = -511.26201 .......
-## Iteration 100:  Log-likelihood = -58.960995 ........
-## Iteration 200:  Log-likelihood = -58.900622 .......
+## Iteration 0:    Log-likelihood = -270.17007 .......
+## Iteration 100:  Log-likelihood = -58.961132 ........
+## Iteration 200:  Log-likelihood = -58.900623 .......
 ## Iteration 300:  Log-likelihood = -58.900244 .
 ## Iteration 308:  Log-likelihood = -58.900243 
 ## EM complete.
@@ -66,7 +66,7 @@ The I-prior framework allows us to estimate GPR models. All we have to do is wor
 ## 
 ## Parameter estimates:
 ## (Intercept)      lambda       sigma 
-##  17.5238095   0.6586738   3.1554261
+##  17.5238095   0.6586727   3.1554258
 ```
 
 ``` r
@@ -87,7 +87,7 @@ summary(mod.fit)
 ## -0.501500 -0.038530 -0.001505  0.027340  0.498500 
 ## 
 ##             Estimate   S.E.       z P[|Z>z|]    
-## (Intercept)   17.524  0.113 155.120   <2e-16 ***
+## (Intercept)   17.524  0.113 155.121   <2e-16 ***
 ## lambda        12.371 12.819   0.965    0.335    
 ## ---
 ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
@@ -107,7 +107,7 @@ coef(mod.fit)["lambda"] == mod.fit$lambda ^ 2 * mod.fit$psi == mod.fit$lambda ^ 
 
 and the standard errors in `summary()` have been adjusted accordingly (using the delta method).
 
-> *WARNING* Since the package was intended mainly to fit I-prior models, minimal GPR support is offered. In particular, only GPR models with a single scale parameter (with option `one.lam = TRUE`) makes sense to be fitted using the package. The main reason for this is the EM was not designed with GPR models in mind - the posterior distribution of the random effects is different in GPR and in I-prior models.
+> **WARNING**. Since the package was intended mainly to fit I-prior models, minimal GPR support is offered. In particular, only GPR models with a single scale parameter (with option `one.lam = TRUE`) makes sense to be fitted using the package. The main reason for this is the EM was not designed with GPR models in mind - the posterior distribution of the random effects is different in GPR and in I-prior models.
 
 For multiple GP priors with multiple covariance kernels which require multiple lambdas, direct maximisation would be required. The following is one such way to do this, but has not been verified
 
@@ -132,7 +132,7 @@ With a normal zero mean and covariance <img src="https://latex.codecogs.com/gif.
 <!-- $$ -->
 <img src="https://latex.codecogs.com/gif.latex?\hat{\mathbf&space;f}&space;=&space;(\hat&space;f(x_1),&space;\dots,&space;\hat&space;f(x_n))^\top&space;=&space;\mathbf&space;A(\mathbf&space;A&space;&plus;&space;\sigma^2&space;\mathbf&space;I_n)^{-1}\mathbf&space;y" title="\hat{\mathbf f} = (\hat f(x_1), \dots, \hat f(x_n))^\top = \mathbf A(\mathbf A + \sigma^2 \mathbf I_n)^{-1}\mathbf y" />
 
-In particular, for the GPR model, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A&space;=&space;\tilde\lambda\mathbf&space;H&space;=&space;\lambda^2\psi\mathbf&space;H" title="\mathbf A = \tilde\lambda\mathbf H = \lambda^2\psi\mathbf H" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\psi&space;=&space;1\sigma^2" title="\psi = 1\sigma^2" /> is the error precision. For prediction of new data points <img src="https://latex.codecogs.com/gif.latex?\inline&space;x^*&space;=&space;(x^*_1,&space;\dots,&space;x^*_m)" title="x^* = (x^*_1, \dots, x^*_m)" />, replace the kernel matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" /> in the first occurence of <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A" title="\mathbf A" /> in the formula above with the <img src="https://latex.codecogs.com/gif.latex?\inline&space;m&space;\times&space;n" title="m \times n" /> <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H^*" title="\mathbf H^*" />, where the <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> entries of this matrix are
+where the responses are centred. In particular, for the GPR model, <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A&space;=&space;\tilde\lambda\mathbf&space;H&space;=&space;\lambda^2\psi\mathbf&space;H" title="\mathbf A = \tilde\lambda\mathbf H = \lambda^2\psi\mathbf H" />, where <img src="https://latex.codecogs.com/gif.latex?\inline&space;\psi&space;=&space;1/\sigma^2" title="\psi = 1/\sigma^2" /> is the error precision. For prediction of new data points <img src="https://latex.codecogs.com/gif.latex?\inline&space;x^*&space;=&space;(x^*_1,&space;\dots,&space;x^*_m)" title="x^* = (x^*_1, \dots, x^*_m)" />, replace the kernel matrix <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H" title="\mathbf H" /> in the first occurence of <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;A" title="\mathbf A" /> in the formula above with the <img src="https://latex.codecogs.com/gif.latex?\inline&space;m&space;\times&space;n" title="m \times n" /> <img src="https://latex.codecogs.com/gif.latex?\inline&space;\mathbf&space;H^*" title="\mathbf H^*" />, where the <img src="https://latex.codecogs.com/gif.latex?\inline&space;(i,j)" title="(i,j)" /> entries of this matrix are
 
 <!-- $$ -->
 <!-- \mathbf H^*(i,j) = h_\phi(x^*_i, x_j) -->
