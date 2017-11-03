@@ -1,2 +1,2 @@
-View the package vignette [here](http://phd.haziqj.ml/iprior_paper.pdf), or by typing `browseVignettes("iprior")` in R 
+View the package vignette [here](http://phd.haziqj.ml/iprior_paper.pdf), or by typing `browseVignettes("iprior")` in R.
 This package is part of the PhD project entitled "Regression Modelling using Fisher Information Covariance Kernels (I-priors)" by Haziq Jamil [[link](http://phd.haziqj.ml)].
